@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { escapeHtml, html, raw } from './html.ts';
+import {
+  buildMailto,
+  isSpam,
+  MESSAGE_MIN,
+  validateContact,
+  type ContactFields,
+} from './contact.ts';
+import { clamp, magneticOffset, scrollProgress, staggerDelay, tiltFromPointer } from './motion.ts';
+import { nextTheme, parseTheme, resolveTheme } from './theme.ts';
+
+describe('html', () => {
+  it('escapes interpolated strings', () => {
+    expect(html`<p>${'<script>"x" & \'y\'</script>'}</p>`.value).toBe(
+      '<p>&lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;</p>',
+    );
+  });
+
+  it('nests SafeHtml and arrays without double-escaping', () => {
+    const items = ['a&b', 'c'].map((t) => html`<li>${t}</li>`);
+    expect(html`<ul>${items}</ul>`.value).toBe('<ul><li>a&amp;b</li><li>c</li></ul>');
+  });
+
+  it('drops null, undefined and false; prints numbers', () => {
+    expect(html`${null}${undefined}${false}${0}${'x'}`.value).toBe('0x');
+  });
+
+  it('passes raw() through untouched', () => {
+    expect(html`${raw('<b>ok</b>')}`.value).toBe('<b>ok</b>');
+  });
+
+  it('refuses to stringify objects silently', () => {
+    expect(() => html`${{}}`).toThrow(TypeError);
+  });
+
+  it('escapeHtml handles all five special characters', () => {
+    expect(escapeHtml(`&<>"'`)).toBe('&amp;&lt;&gt;&quot;&#39;');
+  });
+});
+
+const valid: ContactFields = {
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  projectType: 'New product or MVP',
+  message: 'I need a scheduling tool for a small clinic.',
+  website: '',
+};
+
+describe('validateContact', () => {
+  it('accepts a complete message', () => {
+    expect(validateContact(valid)).toEqual({});
+  });
+
+  it('reports each missing field with a specific message', () => {
+    const errors = validateContact({ ...valid, name: ' ', email: '', message: '' });
+    expect(errors.name).toMatch(/name/i);
+    expect(errors.email).toMatch(/email/i);
+    expect(errors.message).toBeTruthy();
+  });
+
+  it('rejects malformed email and too-short messages', () => {
+    const errors = validateContact({ ...valid, email: 'ada@', message: 'hi' });
+    expect(errors.email).toMatch(/name@example\.com/);
+    expect(errors.message).toContain(String(MESSAGE_MIN));
+  });
+
+  it('treats a filled honeypot as spam', () => {
+    expect(isSpam({ website: '' })).toBe(false);
+    expect(isSpam({ website: 'http://spam.example' })).toBe(true);
+  });
+});
+
+describe('buildMailto', () => {
+  it('builds an encoded mailto URL with subject and body', () => {
+    const url = buildMailto('me@example.com', valid, 'Project inquiry');
+    expect(url.startsWith('mailto:me@example.com?subject=')).toBe(true);
+    const params = new URLSearchParams(url.slice(url.indexOf('?') + 1));
+    expect(params.get('subject')).toBe('Project inquiry — New product or MVP — Ada Lovelace');
+    const body = params.get('body') ?? '';
+    expect(body).toContain('I need a scheduling tool for a small clinic.');
+    expect(body).toContain('Email: ada@example.com');
+    expect(body).toContain('Project type: New product or MVP');
+  });
+
+  it('omits the project type when none is chosen', () => {
+    const url = buildMailto('me@example.com', { ...valid, projectType: '' }, 'Hello');
+    const params = new URLSearchParams(url.slice(url.indexOf('?') + 1));
+    expect(params.get('subject')).toBe('Hello — Ada Lovelace');
+    expect(params.get('body')).not.toContain('Project type');
+  });
+
+  it('encodes characters that would break the URL', () => {
+    const url = buildMailto('me@example.com', { ...valid, message: 'a&b=c?d #e\nnew line' }, 'X');
+    expect(url).not.toMatch(/[ \n#]/);
+    expect(url.split('&')).toHaveLength(2); // only the subject/body separator
+  });
+});
+
+describe('motion helpers', () => {
+  const box = { left: 100, top: 100, width: 200, height: 100 };
+
+  it('clamps', () => {
+    expect(clamp(5, 0, 3)).toBe(3);
+    expect(clamp(-1, 0, 3)).toBe(0);
+  });
+
+  it('tilts toward the pointer and never exceeds the max', () => {
+    expect(tiltFromPointer(200, 150, box)).toEqual({ rotateX: 0, rotateY: 0 });
+    expect(tiltFromPointer(300, 100, box, 4)).toEqual({ rotateX: 4, rotateY: 4 });
+    expect(tiltFromPointer(100, 200, box, 4)).toEqual({ rotateX: -4, rotateY: -4 });
+    const far = tiltFromPointer(9999, -9999, box, 4);
+    expect(Math.abs(far.rotateX)).toBeLessThanOrEqual(4);
+    expect(Math.abs(far.rotateY)).toBeLessThanOrEqual(4);
+  });
+
+  it('returns no tilt for an empty box', () => {
+    expect(tiltFromPointer(1, 1, { left: 0, top: 0, width: 0, height: 0 })).toEqual({
+      rotateX: 0,
+      rotateY: 0,
+    });
+  });
+
+  it('caps magnetic displacement', () => {
+    expect(magneticOffset(200, 150, box)).toEqual({ x: 0, y: 0 });
+    expect(magneticOffset(210, 150, box, 0.3, 8)).toEqual({ x: 3, y: 0 });
+    expect(magneticOffset(10_000, -10_000, box, 0.3, 8)).toEqual({ x: 8, y: -8 });
+  });
+
+  it('computes scroll progress safely', () => {
+    expect(scrollProgress(0, 2000, 1000)).toBe(0);
+    expect(scrollProgress(500, 2000, 1000)).toBe(0.5);
+    expect(scrollProgress(5000, 2000, 1000)).toBe(1);
+    expect(scrollProgress(0, 800, 1000)).toBe(0);
+  });
+
+  it('staggers reveals by 60ms with a ceiling', () => {
+    expect([0, 1, 2].map((i) => staggerDelay(i))).toEqual([0, 60, 120]);
+    expect(staggerDelay(100)).toBe(480);
+    expect(staggerDelay(-3)).toBe(0);
+  });
+});
+
+describe('theme', () => {
+  it('prefers a stored choice, then the OS, then dark', () => {
+    expect(resolveTheme('light', false)).toBe('light');
+    expect(resolveTheme('dark', true)).toBe('dark');
+    expect(resolveTheme(null, true)).toBe('light');
+    expect(resolveTheme('garbage', false)).toBe('dark');
+  });
+
+  it('parses and toggles', () => {
+    expect(parseTheme('light')).toBe('light');
+    expect(parseTheme(1)).toBeNull();
+    expect(nextTheme('dark')).toBe('light');
+    expect(nextTheme('light')).toBe('dark');
+  });
+});

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // Runs before first paint: apply saved/system theme and flag JS so
+      // progressive enhancements never hide content when scripts are off.
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var s = null;
+        try {
+          s = localStorage.getItem('theme');
+        } catch (e) {}
+        d.dataset.theme =
+          s === 'light' || s === 'dark'
+            ? s
+            : matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        // Safety net: if the main script fails to run, drop .js so nothing stays hidden.
+        setTimeout(function () {
+          if (!window.__siteReady) d.classList.remove('js');
+        }, 4000);
+      })();
+    </script>
+    <!--site:head-->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+    <link rel="icon" href="/brand/dragon-192.webp" type="image/webp" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <!--site:body-->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

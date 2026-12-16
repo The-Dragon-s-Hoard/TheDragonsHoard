@@ -1,0 +1,193 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+test('has one h1 naming the engineer and their role', async ({ page }) => {
+  const h1 = page.locator('h1');
+  await expect(h1).toHaveCount(1);
+  await expect(h1).toContainText('Philip R. McDavid-Hodder');
+  await expect(h1).toContainText('Software Engineer');
+});
+
+test('nav links scroll to their sections', async ({ page }) => {
+  for (const id of ['work', 'capabilities', 'approach', 'contact']) {
+    if (isMobile(page)) await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('navigation', { name: 'Primary' }).locator(`a[href="#${id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    // The section lands just below the sticky header *and* the hanging medallion.
+    const padding = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+    );
+    await expect
+      .poll(async () => page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top))
+      .toBeLessThanOrEqual(padding + 2);
+    const clear = await page.evaluate((sectionId) => {
+      const medal = document.querySelector('.brand__medallion')!.getBoundingClientRect();
+      const heading = document.getElementById(`${sectionId}-title`)!.getBoundingClientRect();
+      return heading.top - medal.bottom;
+    }, id);
+    expect(clear).toBeGreaterThan(0);
+    await expect(page.locator(`#${id}-title`)).toBeInViewport();
+    // Mobile menu navigation also moves focus to the section for keyboard users.
+    if (isMobile(page)) await expect(page.locator(`#${id}`)).toBeFocused();
+  }
+});
+
+test('contact form validates and builds a prefilled mailto link', async ({ page }) => {
+  const form = page.locator('form[data-contact]');
+  await form.getByRole('button', { name: /open email draft/i }).click();
+
+  // Empty submit: accessible errors, focus moves to the first invalid field.
+  await expect(page.locator('#cf-name')).toBeFocused();
+  await expect(page.locator('#cf-name')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#cf-name-error')).toBeVisible();
+  await expect(page.locator('#cf-email-error')).toBeVisible();
+  await expect(page.locator('#cf-message-error')).toBeVisible();
+  await expect(form).not.toHaveAttribute('data-mailto', /.*/);
+
+  // Errors clear as fields are fixed.
+  await page.locator('#cf-name').fill('Ada Lovelace');
+  await expect(page.locator('#cf-name-error')).toBeHidden();
+
+  await page.locator('#cf-email').fill('ada@example.com');
+  await page.locator('#cf-type').selectOption('Frontend rebuild');
+  await page.locator('#cf-message').fill('We need our booking flow rebuilt before spring.');
+  await form.getByRole('button', { name: /open email draft/i }).click();
+
+  const href = await form.getAttribute('data-mailto');
+  expect(href).toBeTruthy();
+  const url = new URL(href!);
+  expect(url.protocol).toBe('mailto:');
+  expect(url.pathname).toBe('philiprmcdavid@gmail.com');
+  expect(url.searchParams.get('subject')).toBe('Project inquiry — Frontend rebuild — Ada Lovelace');
+  expect(url.searchParams.get('body')).toContain('We need our booking flow rebuilt before spring.');
+  expect(url.searchParams.get('body')).toContain('Email: ada@example.com');
+  await expect(form.locator('.form-status a')).toHaveAttribute('href', href!);
+});
+
+test('honeypot submissions never produce a draft', async ({ page }) => {
+  const form = page.locator('form[data-contact]');
+  await page.locator('#cf-name').fill('Bot');
+  await page.locator('#cf-email').fill('bot@example.com');
+  await page.locator('#cf-message').fill('Buy followers now, best prices, limited offer!!');
+  await page.locator('#cf-website').fill('http://spam.example', { force: true });
+  await form.getByRole('button', { name: /open email draft/i }).click();
+  await expect(form.locator('.form-status')).toContainText('Thanks');
+  await expect(form).not.toHaveAttribute('data-mailto', /.*/);
+});
+
+test('theme toggle switches and persists across reloads', async ({ page }) => {
+  const html = page.locator('html');
+  const initial = await html.getAttribute('data-theme');
+  expect(initial === 'dark' || initial === 'light').toBe(true);
+  const next = initial === 'dark' ? 'light' : 'dark';
+
+  const toggle = page.locator('.theme-toggle');
+  await expect(toggle).toHaveAttribute('aria-label', `Switch to ${next} theme`);
+  await toggle.click();
+  await expect(html).toHaveAttribute('data-theme', next);
+
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', next);
+  await expect(page.locator('.theme-toggle')).toHaveAttribute(
+    'aria-label',
+    `Switch to ${initial} theme`,
+  );
+});
+
+test('mobile menu opens, traps focus, and closes with Escape', async ({ page }) => {
+  test.skip(!isMobile(page), 'mobile-only behaviour');
+  const toggle = page.locator('.nav-toggle');
+  const menu = page.locator('#primary-menu');
+  await expect(menu).toBeHidden();
+
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Work' })).toBeFocused();
+
+  // Tab past the last link wraps to the toggle; Shift+Tab wraps back to the last link.
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+  await expect(menu.getByRole('link', { name: 'Contact' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(menu.getByRole('link', { name: 'Contact' })).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
+test('case study dialog opens from a card and returns focus on Escape', async ({ page }) => {
+  const opener = page.getByRole('button', { name: /case study: household command center/i });
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Household Command Center' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Problem' })).toBeVisible();
+  await expect(dialog).not.toContainText('TODO');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test('copy button copies the email and confirms', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-specific');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const button = page.locator('.copy-btn');
+  await button.click();
+  await expect(button).toHaveClass(/is-copied/);
+  await expect(page.locator('.copy-status')).toHaveText('Email address copied to clipboard.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'philiprmcdavid@gmail.com',
+  );
+});
+
+test('no horizontal scroll and no TODO text in production', async ({ page }) => {
+  // Negative values just mean the reserved scrollbar gutter is wider than the content.
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.locator('body')).not.toContainText('TODO');
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('cards stay static and content is visible', async ({ page }) => {
+    await expect(page.locator('.card.is-tiltable')).toHaveCount(0);
+    await page.locator('#approach').scrollIntoViewIfNeeded();
+    await expect(page.locator('.step').first()).toHaveCSS('transform', 'none');
+  });
+});
+
+test('logo medallion hangs half below the navbar with a top gap', async ({ page }) => {
+  const m = await page.evaluate(() => {
+    const header = document.querySelector('.site-header')!.getBoundingClientRect();
+    const inner = document.querySelector('.site-header__inner')!.getBoundingClientRect();
+    const medal = document.querySelector('.brand__medallion')!.getBoundingClientRect();
+    const eyebrow = document.querySelector('.hero .eyebrow')!.getBoundingClientRect();
+    return {
+      navTop: header.top,
+      navBottom: inner.bottom, // bottom edge of the bar (the 1px rule sits on it)
+      navHeight: inner.height,
+      top: medal.top,
+      size: medal.height,
+      centreY: medal.top + medal.height / 2,
+      medalBottom: medal.bottom,
+      eyebrowTop: eyebrow.top,
+    };
+  });
+  expect(m.size).toBeGreaterThan(m.navHeight);
+  expect(Math.abs(m.centreY - m.navBottom)).toBeLessThanOrEqual(1);
+  expect(m.top - m.navTop).toBeGreaterThanOrEqual(4); // visible gap above the logo
+  expect(m.medalBottom).toBeLessThan(m.eyebrowTop); // never covers the hero text
+});

@@ -1,0 +1,15 @@
+/**
+ * Everything that needs Motion's full spring engine. Loaded as a separate chunk after
+ * first paint (see main.ts), so the initial script stays small and the hero never waits.
+ */
+import { initHero } from './hero.ts';
+import { initPointerEffects } from './pointer.ts';
+import { initScrollProgress } from './progress.ts';
+import { initReveal } from './reveal.ts';
+
+export function initMotion(): void {
+  initScrollProgress();
+  initReveal();
+  initPointerEffects();
+  initHero();
+}

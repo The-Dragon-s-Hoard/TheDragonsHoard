@@ -1,0 +1,130 @@
+/**
+ * Content model for the site. Edit values in `profile.ts`, not here.
+ *
+ * Any field typed `Maybe<T>` accepts either a real value or `todo('note')`.
+ * TODOs are shown as dashed markers in `npm run dev` and are omitted entirely
+ * from production builds, so a visitor never sees a placeholder.
+ */
+
+export interface Todo {
+  readonly kind: 'todo';
+  readonly note: string;
+}
+
+export type Maybe<T> = T | Todo;
+
+/** Mark a value you have not filled in yet. */
+export function todo(note: string): Todo {
+  return { kind: 'todo', note };
+}
+
+export function isTodo(value: unknown): value is Todo {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { kind?: unknown }).kind === 'todo' &&
+    typeof (value as { note?: unknown }).note === 'string'
+  );
+}
+
+export type ProjectStatus = 'shipped' | 'in-progress' | 'concept';
+
+export interface ResponsiveImage {
+  /** Default image URL (served from /public), e.g. `/work/hcc-800.webp`. */
+  src: string;
+  /** Widths you exported, e.g. `{ 400: '/work/hcc-400.webp', 800: '/work/hcc-800.webp' }`. */
+  srcset: Record<number, string>;
+  alt: string;
+  /** Intrinsic size (any consistent scale) — sets the aspect ratio so nothing shifts on load. */
+  width: number;
+  height: number;
+}
+
+export type ProjectImage = ResponsiveImage;
+
+export interface Project {
+  /** Stable, URL-safe id. Used for the detail dialog id. */
+  id: string;
+  title: string;
+  summary: string;
+  role: Maybe<string>;
+  stack: Maybe<string[]>;
+  status: ProjectStatus;
+  /** Optional public link (live site, repo, or write-up). */
+  link?: { href: string; label: string };
+  image?: ProjectImage;
+  problem: Maybe<string>;
+  approach: Maybe<string>;
+  outcome: Maybe<string>;
+}
+
+export interface Capability {
+  title: string;
+  body: string;
+}
+
+export interface ApproachStep {
+  title: string;
+  body: string;
+}
+
+export interface Profile {
+  site: {
+    /** Absolute production URL with no trailing slash. Used for canonical, OG and sitemap. */
+    url: string;
+    title: string;
+    description: string;
+    locale: string;
+    /** Path under /public. */
+    ogImage: string;
+    ogImageAlt: string;
+  };
+  brand: {
+    /** Logo shown in the header and hero. Regenerate the files with `npm run brand`. */
+    logo: ResponsiveImage;
+  };
+  person: {
+    name: string;
+    title: string;
+    location: string;
+    email: string;
+    links: {
+      github: string;
+      linkedin: string;
+      resume: Maybe<string>;
+    };
+  };
+  availability: {
+    open: boolean;
+    openLabel: string;
+    openShortLabel: string;
+    closedLabel: string;
+    closedShortLabel: string;
+  };
+  hero: {
+    eyebrow: string;
+    valueStatement: string;
+    buildsLead: string;
+    /** 3–4 short phrases cycled in the hero. */
+    builds: string[];
+    /** Right-hand hero panel on desktop: the code card ('code') or the large logo ('logo'). */
+    visual: 'code' | 'logo';
+  };
+  credibility: {
+    yearsExperience: Maybe<number>;
+    shippedProjects: Maybe<number>;
+    coreTechnologies: Maybe<string[]>;
+    education: Maybe<string>;
+  };
+  /** Used for JSON-LD `knowsAbout`. */
+  focusAreas: string[];
+  work: { heading: string; intro: string; projects: Project[] };
+  capabilities: { heading: string; intro: string; items: Capability[] };
+  approach: { heading: string; intro: string; steps: ApproachStep[] };
+  contact: {
+    heading: string;
+    intro: string;
+    subjectPrefix: string;
+    projectTypes: string[];
+  };
+}

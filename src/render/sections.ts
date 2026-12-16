@@ -1,0 +1,747 @@
+import { html, type SafeHtml } from '../lib/html.ts';
+import {
+  isTodo,
+  type Profile,
+  type Project,
+  type ProjectStatus,
+  type ResponsiveImage,
+} from '../content/types.ts';
+import { icons } from './icons.ts';
+import { maybe, present, type RenderOptions } from './options.ts';
+
+export const NAV_ITEMS = [
+  { id: 'work', label: 'Work' },
+  { id: 'capabilities', label: 'Capabilities' },
+  { id: 'approach', label: 'Approach' },
+  { id: 'contact', label: 'Contact' },
+] as const;
+
+const STATUS_LABEL: Record<ProjectStatus, string> = {
+  shipped: 'Shipped',
+  'in-progress': 'In progress',
+  concept: 'Concept',
+};
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+const TRANSPARENT_PIXEL =
+  'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
+/** `srcset` string for the given widths of a responsive image (all widths when omitted). */
+export function srcsetOf(img: ResponsiveImage, widths?: number[]): string {
+  return Object.entries(img.srcset)
+    .map(([w, src]) => [Number(w), src] as const)
+    .filter(([w]) => !widths || widths.includes(w))
+    .sort(([a], [b]) => a - b)
+    .map(([w, src]) => `${src} ${w}w`)
+    .join(', ');
+}
+
+function srcFor(img: ResponsiveImage, width: number): string {
+  return img.srcset[width] ?? img.src;
+}
+
+const external = (href: string) => /^https?:\/\//.test(href);
+
+function linkAttrs(href: string): SafeHtml {
+  return external(href) ? html` target="_blank" rel="noopener noreferrer"` : html``;
+}
+
+function initials(title: string): string {
+  return title
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+// ─── Header ────────────────────────────────────────────────────────────────
+
+export function renderHeader(p: Profile): SafeHtml {
+  const a = p.availability;
+  return html`
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__bar"></span></div>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="#top" aria-label="${p.person.name}, back to top">
+          <span class="brand__medallion">
+            <img
+              class="brand__logo"
+              src="${srcFor(p.brand.logo, 192)}"
+              srcset="${srcsetOf(p.brand.logo, [96, 192, 256])}"
+              sizes="(min-width: 1024px) 108px, 84px"
+              width="${p.brand.logo.width}"
+              height="${p.brand.logo.height}"
+              alt=""
+              fetchpriority="high"
+            />
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="nav-toggle icon-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="primary-menu"
+          >
+            <span class="nav-toggle__open">${icons.menu}</span>
+            <span class="nav-toggle__close">${icons.close}</span>
+            <span class="sr-only">Menu</span>
+          </button>
+          <ul class="site-nav__list" id="primary-menu" role="list">
+            ${NAV_ITEMS.map(
+              (item) =>
+                html`<li><a class="site-nav__link" href="#${item.id}">${item.label}</a></li>`,
+            )}
+          </ul>
+        </nav>
+
+        <a class="status ${a.open ? 'status--open' : 'status--closed'}" href="#contact">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span class="status__short" aria-hidden="true">
+            ${a.open ? a.openShortLabel : a.closedShortLabel}
+          </span>
+          <span class="status__long">${a.open ? a.openLabel : a.closedLabel}</span>
+        </a>
+
+        <button class="theme-toggle icon-btn" type="button" aria-label="Toggle color theme">
+          <span class="theme-toggle__sun">${icons.sun}</span>
+          <span class="theme-toggle__moon">${icons.moon}</span>
+        </button>
+      </div>
+    </header>
+  `;
+}
+
+// ─── Hero ──────────────────────────────────────────────────────────────────
+
+/** Desktop-only large logo. Phones get a 1×1 placeholder, so it never costs them bandwidth. */
+function heroLogo(p: Profile): SafeHtml {
+  const { logo } = p.brand;
+  return html`<div class="hero__art" data-enter="3">
+    <picture data-parallax>
+      <source
+        media="(min-width: 1024px)"
+        srcset="${srcsetOf(logo, [480, 720, 1040])}"
+        sizes="(min-width: 1440px) 480px, 34vw"
+      />
+      <img
+        class="hero__logo"
+        data-lean
+        src="${TRANSPARENT_PIXEL}"
+        width="${logo.width}"
+        height="${logo.height}"
+        alt="${logo.alt}"
+        decoding="async"
+      />
+    </picture>
+  </div>`;
+}
+
+/** Desktop-only "engineer.ts" panel built from real profile facts. Decorative duplicate → aria-hidden. */
+function heroCode(p: Profile): SafeHtml {
+  const { person, credibility, availability } = p;
+  const lines: [string, string][] = [
+    ['name', person.name],
+    ['role', person.title],
+    ['focus', 'full-stack'],
+    ['based', person.location],
+  ];
+  if (!isTodo(credibility.yearsExperience)) {
+    lines.push(['experience', `${credibility.yearsExperience} years`]);
+  }
+  lines.push(['status', availability.open ? 'available' : 'booked']);
+  return html`<div class="hero__art" data-enter="3" aria-hidden="true">
+    <div class="code-card" data-parallax>
+      <div class="code-card__inner" data-lean>
+        <div class="code-card__bar">
+          <span></span><span></span><span></span>
+          <span class="code-card__file">engineer.ts</span>
+        </div>
+        <pre class="code-card__body"><code><span class="tok-k">export const</span> <span class="tok-v">engineer</span> = {
+${lines.map(
+  ([k, v]) => html`  <span class="tok-p">${k}</span>: <span class="tok-s">'${v}'</span>,
+`,
+)}} <span class="tok-k">satisfies</span> <span class="tok-t">Engineer</span>;</code></pre>
+      </div>
+    </div>
+  </div>`;
+}
+
+export function renderHero(p: Profile): SafeHtml {
+  const { hero, person } = p;
+  const first = hero.builds[0] ?? '';
+  return html`
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container grid">
+        <div class="hero__copy">
+          <p class="eyebrow" data-enter="0">${hero.eyebrow}</p>
+          <h1 class="hero__title" id="hero-title">
+            <span class="hero__name" data-enter="1">${person.name}</span>
+            <span class="hero__role" data-enter="2">${person.title}</span>
+          </h1>
+          <p class="hero__value" data-enter="3">${hero.valueStatement}</p>
+
+          <div class="builds" data-enter="4">
+            <p class="builds__line">
+              <span class="builds__lead">${hero.buildsLead}</span>
+              <span class="builds__rotator" aria-hidden="true">
+                ${hero.builds.map((b) => html`<span class="builds__sizer">${b}</span>`)}
+                <span class="builds__live" data-builds="${JSON.stringify(hero.builds)}"
+                  ><span class="builds__text">${first}</span><span class="builds__caret"></span
+                ></span>
+              </span>
+              <span class="sr-only">${hero.builds.join(', ')}.</span>
+            </p>
+            <button
+              class="builds__pause icon-btn icon-btn--sm"
+              type="button"
+              aria-pressed="false"
+              hidden
+            >
+              <span class="builds__icon-pause">${icons.pause}</span>
+              <span class="builds__icon-play">${icons.play}</span>
+              <span class="sr-only">Pause animation</span>
+            </button>
+          </div>
+
+          <div class="hero__ctas" data-enter="5">
+            <a class="btn btn--primary" href="#work" data-magnetic>
+              View work ${icons.arrowRight}
+            </a>
+            <a class="btn btn--secondary" href="#contact" data-magnetic>Contact</a>
+          </div>
+        </div>
+
+        ${hero.visual === 'logo' ? heroLogo(p) : heroCode(p)}
+      </div>
+    </section>
+  `;
+}
+
+// ─── Credibility ───────────────────────────────────────────────────────────
+
+export function renderCredibility(p: Profile, opts: RenderOptions): SafeHtml {
+  const c = p.credibility;
+  const links = p.person.links;
+  return html`
+    <section class="cred" aria-labelledby="cred-title">
+      <div class="container">
+        <h2 class="sr-only" id="cred-title">At a glance</h2>
+        <dl class="cred__list">
+          ${
+            present(c.yearsExperience, opts)
+              ? html`<div class="cred__item reveal">
+                  <dt>Professional experience</dt>
+                  <dd>
+                    ${maybe(
+                      c.yearsExperience,
+                      opts,
+                      (y) =>
+                        html`<span class="cred__value" data-count="${y}" aria-hidden="true">${y}</span
+                        ><span class="sr-only">${y}</span>
+                          <span class="cred__unit">${y === 1 ? 'year' : 'years'}</span>`,
+                    )}
+                  </dd>
+                </div>`
+              : ''
+          }
+          ${
+            present(c.shippedProjects, opts)
+              ? html`<div class="cred__item reveal">
+                  <dt>Projects shipped</dt>
+                  <dd>
+                    ${maybe(
+                      c.shippedProjects,
+                      opts,
+                      (n) => html`<span class="cred__value">${n}</span>`,
+                    )}
+                  </dd>
+                </div>`
+              : ''
+          }
+          ${
+            present(c.coreTechnologies, opts)
+              ? html`<div class="cred__item cred__item--wide reveal">
+                  <dt>Core technologies</dt>
+                  <dd>
+                    ${maybe(
+                      c.coreTechnologies,
+                      opts,
+                      (list) =>
+                        html`<ul class="chips" role="list">
+                          ${list.map((t) => html`<li class="chip">${t}</li>`)}
+                        </ul>`,
+                    )}
+                  </dd>
+                </div>`
+              : ''
+          }
+          ${
+            present(c.education, opts)
+              ? html`<div class="cred__item cred__item--wide reveal">
+                  <dt>Education</dt>
+                  <dd>
+                    ${maybe(c.education, opts, (e) => html`<span class="cred__text">${e}</span>`)}
+                  </dd>
+                </div>`
+              : ''
+          }
+        </dl>
+        <ul class="cred__links reveal" role="list" aria-label="Profiles">
+          <li>
+            <a class="link-pill" href="${links.github}" ${linkAttrs(links.github)}>
+              ${icons.github} GitHub <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a class="link-pill" href="${links.linkedin}" ${linkAttrs(links.linkedin)}>
+              ${icons.linkedin} LinkedIn <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+          ${maybe(
+            links.resume,
+            opts,
+            (href) =>
+              html`<li>
+                <a class="link-pill" href="${href}" ${linkAttrs(href)}
+                  >${icons.file} Résumé (PDF)</a
+                >
+              </li>`,
+            (m) => html`<li>${m}</li>`,
+          )}
+        </ul>
+      </div>
+    </section>
+  `;
+}
+
+// ─── Work ──────────────────────────────────────────────────────────────────
+
+function statusBadge(status: ProjectStatus): SafeHtml {
+  return html`<span class="badge badge--${status}">${STATUS_LABEL[status]}</span>`;
+}
+
+function projectImage(project: Project): SafeHtml {
+  const img = project.image;
+  if (!img) {
+    return html`<div class="card__art" aria-hidden="true">
+      <span>${initials(project.title)}</span>
+    </div>`;
+  }
+  const srcset = srcsetOf(img);
+  return html`<img
+    class="card__img"
+    src="${img.src}"
+    srcset="${srcset}"
+    sizes="(min-width: 1024px) 560px, (min-width: 768px) 45vw, 92vw"
+    width="${img.width}"
+    height="${img.height}"
+    alt="${img.alt}"
+    loading="lazy"
+    decoding="async"
+  />`;
+}
+
+function stackChips(project: Project, opts: RenderOptions): SafeHtml | '' {
+  return maybe(
+    project.stack,
+    opts,
+    (list) =>
+      html`<ul class="chips" role="list" aria-label="Stack">
+        ${list.map((t) => html`<li class="chip">${t}</li>`)}
+      </ul>`,
+  );
+}
+
+export function renderProjectCard(project: Project, index: number, opts: RenderOptions): SafeHtml {
+  const dialogId = `project-${project.id}`;
+  return html`
+    <li class="project-grid__item reveal">
+      <article class="card" data-tilt aria-labelledby="${dialogId}-card-title">
+        ${projectImage(project)}
+        <div class="card__body">
+          <div class="card__meta">
+            ${statusBadge(project.status)}
+            <span class="card__index" aria-hidden="true">${pad2(index + 1)}</span>
+          </div>
+          <h3 class="card__title" id="${dialogId}-card-title">${project.title}</h3>
+          <p class="card__summary">${project.summary}</p>
+          ${
+            present(project.role, opts)
+              ? html`<p class="card__role">
+                  <span class="label">Role</span>
+                  ${maybe(project.role, opts, (r) => html`<span>${r}</span>`)}
+                </p>`
+              : ''
+          }
+          ${stackChips(project, opts)}
+          <div class="card__actions">
+            <button
+              class="btn btn--ghost card__open"
+              type="button"
+              data-dialog-open="${dialogId}"
+              aria-haspopup="dialog"
+              aria-label="Case study: ${project.title}"
+            >
+              Case study ${icons.arrowRight}
+            </button>
+            ${
+              project.link
+                ? html`<a
+                    class="text-link card__link"
+                    href="${project.link.href}"
+                    ${linkAttrs(project.link.href)}
+                  >
+                    ${project.link.label} ${icons.arrowUpRight}
+                    ${
+                      external(project.link.href)
+                        ? html`<span class="sr-only">(opens in a new tab)</span>`
+                        : ''
+                    }
+                  </a>`
+                : ''
+            }
+          </div>
+        </div>
+      </article>
+    </li>
+  `;
+}
+
+export function renderProjectDialog(project: Project, opts: RenderOptions): SafeHtml {
+  const id = `project-${project.id}`;
+  const parts = [
+    ['Problem', project.problem],
+    ['Approach', project.approach],
+    ['Outcome', project.outcome],
+  ] as const;
+  const visible = parts.filter(([, v]) => present(v, opts));
+
+  return html`
+    <dialog class="dialog" id="${id}" aria-labelledby="${id}-title">
+      <div class="dialog__panel">
+        <div class="dialog__head">
+          <div>
+            ${statusBadge(project.status)}
+            <h3 class="dialog__title" id="${id}-title">${project.title}</h3>
+            <p class="dialog__summary">${project.summary}</p>
+          </div>
+          <button class="icon-btn dialog__close" type="button" data-dialog-close>
+            ${icons.close}<span class="sr-only">Close</span>
+          </button>
+        </div>
+
+        ${
+          present(project.role, opts) || present(project.stack, opts)
+            ? html`<dl class="dialog__meta">
+                ${
+                  present(project.role, opts)
+                    ? html`<div>
+                        <dt>Role</dt>
+                        <dd>${maybe(project.role, opts, (r) => html`${r}`)}</dd>
+                      </div>`
+                    : ''
+                }
+                ${
+                  present(project.stack, opts)
+                    ? html`<div>
+                        <dt>Stack</dt>
+                        <dd>${stackChips(project, opts)}</dd>
+                      </div>`
+                    : ''
+                }
+              </dl>`
+            : ''
+        }
+
+        <div class="dialog__body">
+          ${
+            visible.length === 0
+              ? html`<p class="dialog__empty">
+                  This project is early. A full write-up will follow as it develops.
+                </p>`
+              : visible.map(
+                  ([label, value]) =>
+                    html`<section class="dialog__section">
+                      <h4>${label}</h4>
+                      ${maybe(
+                        value,
+                        opts,
+                        (text) => html`<p>${text}</p>`,
+                        (m) => html`<p>${m}</p>`,
+                      )}
+                    </section>`,
+                )
+          }
+        </div>
+
+        ${
+          project.link
+            ? html`<div class="dialog__foot">
+                <a
+                  class="btn btn--secondary"
+                  href="${project.link.href}"
+                  ${linkAttrs(project.link.href)}
+                >
+                  ${project.link.label} ${icons.arrowUpRight}
+                </a>
+              </div>`
+            : ''
+        }
+      </div>
+    </dialog>
+  `;
+}
+
+export function renderWork(p: Profile, opts: RenderOptions): SafeHtml {
+  return html`
+    <section class="section" id="work" aria-labelledby="work-title" tabindex="-1">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow">01 — Work</p>
+          <h2 class="section__title" id="work-title">${p.work.heading}</h2>
+          <p class="section__intro">${p.work.intro}</p>
+        </header>
+        <ul class="project-grid" role="list">
+          ${p.work.projects.map((project, i) => renderProjectCard(project, i, opts))}
+        </ul>
+        ${p.work.projects.map((project) => renderProjectDialog(project, opts))}
+      </div>
+    </section>
+  `;
+}
+
+// ─── Capabilities & approach ───────────────────────────────────────────────
+
+export function renderCapabilities(p: Profile): SafeHtml {
+  return html`
+    <section
+      class="section section--alt"
+      id="capabilities"
+      aria-labelledby="capabilities-title"
+      tabindex="-1"
+    >
+      <div class="container grid">
+        <header class="section__head section__head--side reveal">
+          <p class="eyebrow">02 — Capabilities</p>
+          <h2 class="section__title" id="capabilities-title">${p.capabilities.heading}</h2>
+          <p class="section__intro">${p.capabilities.intro}</p>
+        </header>
+        <ul class="pillars" role="list">
+          ${p.capabilities.items.map(
+            (item, i) => html`
+              <li class="pillar reveal">
+                <span class="pillar__index" aria-hidden="true">${pad2(i + 1)}</span>
+                <h3 class="pillar__title">${item.title}</h3>
+                <p>${item.body}</p>
+              </li>
+            `,
+          )}
+        </ul>
+      </div>
+    </section>
+  `;
+}
+
+export function renderApproach(p: Profile): SafeHtml {
+  return html`
+    <section class="section" id="approach" aria-labelledby="approach-title" tabindex="-1">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow">03 — Approach</p>
+          <h2 class="section__title" id="approach-title">${p.approach.heading}</h2>
+          <p class="section__intro">${p.approach.intro}</p>
+        </header>
+        <ol class="steps" role="list">
+          ${p.approach.steps.map(
+            (step, i) => html`
+              <li class="step reveal">
+                <span class="step__num" aria-hidden="true">${pad2(i + 1)}</span>
+                <h3 class="step__title">${step.title}</h3>
+                <p>${step.body}</p>
+              </li>
+            `,
+          )}
+        </ol>
+      </div>
+    </section>
+  `;
+}
+
+// ─── Contact ───────────────────────────────────────────────────────────────
+
+export function renderContact(p: Profile): SafeHtml {
+  const { contact, person } = p;
+  return html`
+    <section
+      class="section section--alt"
+      id="contact"
+      aria-labelledby="contact-title"
+      tabindex="-1"
+    >
+      <div class="container grid">
+        <div class="contact__intro reveal">
+          <p class="eyebrow">04 — Contact</p>
+          <h2 class="section__title" id="contact-title">${contact.heading}</h2>
+          <p class="section__intro">${contact.intro}</p>
+
+          <div class="email-card">
+            <p class="email-card__label" id="email-label">Email</p>
+            <div class="email-card__row">
+              <a class="email-card__address" href="mailto:${person.email}">${person.email}</a>
+              <button
+                class="copy-btn"
+                type="button"
+                data-copy="${person.email}"
+                aria-describedby="email-label"
+              >
+                <span class="copy-btn__icon copy-btn__icon--copy">${icons.copy}</span>
+                <span class="copy-btn__icon copy-btn__icon--done">${icons.check}</span>
+                <span class="copy-btn__text">Copy</span>
+              </button>
+            </div>
+            <p class="copy-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <form
+          class="contact-form reveal"
+          novalidate
+          data-contact
+          data-to="${person.email}"
+          data-subject-prefix="${contact.subjectPrefix}"
+          aria-labelledby="contact-form-title"
+        >
+          <h3 class="contact-form__title" id="contact-form-title">Send a project note</h3>
+          <p class="contact-form__hint">All fields except project type are required.</p>
+
+          <div class="field">
+            <label for="cf-name">Name</label>
+            <input
+              id="cf-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+              maxlength="120"
+              aria-describedby="cf-name-error"
+            />
+            <p class="field__error" id="cf-name-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="cf-email">Email</label>
+            <input
+              id="cf-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              spellcheck="false"
+              required
+              aria-describedby="cf-email-error"
+            />
+            <p class="field__error" id="cf-email-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="cf-type"
+              >Project type <span class="field__optional">(optional)</span></label
+            >
+            <select id="cf-type" name="projectType">
+              <option value="">Choose one</option>
+              ${contact.projectTypes.map((t) => html`<option value="${t}">${t}</option>`)}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="cf-message">What are you working on?</label>
+            <textarea
+              id="cf-message"
+              name="message"
+              rows="6"
+              required
+              maxlength="4000"
+              aria-describedby="cf-message-hint cf-message-error"
+            ></textarea>
+            <p class="field__hint" id="cf-message-hint">
+              A few sentences on the goal, timeline, and anything already built. At least 20
+              characters.
+            </p>
+            <p class="field__error" id="cf-message-error" hidden></p>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="cf-website">Leave this field empty</label>
+            <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="contact-form__actions">
+            <button class="btn btn--primary" type="submit" data-magnetic>
+              Open email draft ${icons.arrowRight}
+            </button>
+            <p class="contact-form__note">
+              Opens your email app with this message filled in. Nothing is sent until you press
+              send.
+            </p>
+          </div>
+          <div class="form-status" role="status" aria-live="polite" tabindex="-1"></div>
+        </form>
+      </div>
+    </section>
+  `;
+}
+
+// ─── Footer ────────────────────────────────────────────────────────────────
+
+export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
+  const { person } = p;
+  return html`
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div class="site-footer__brand">
+          <img
+            src="${srcFor(p.brand.logo, 96)}"
+            srcset="${srcsetOf(p.brand.logo, [96, 192])}"
+            sizes="40px"
+            width="40"
+            height="${Math.round((40 * p.brand.logo.height) / p.brand.logo.width)}"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <p class="site-footer__name">${person.name}</p>
+            <p class="site-footer__copy">${person.title} · © ${opts.year}</p>
+          </div>
+        </div>
+        <ul class="site-footer__links" role="list">
+          <li><a href="${person.links.github}" ${linkAttrs(person.links.github)}>GitHub</a></li>
+          <li>
+            <a href="${person.links.linkedin}" ${linkAttrs(person.links.linkedin)}>LinkedIn</a>
+          </li>
+          <li><a href="mailto:${person.email}">Email</a></li>
+          <li><a href="#top">Back to top</a></li>
+        </ul>
+        <p class="site-footer__built">Built with Vite and TypeScript.</p>
+      </div>
+    </footer>
+  `;
+}
+
+// ─── Page ──────────────────────────────────────────────────────────────────
+
+export function renderBody(p: Profile, opts: RenderOptions): SafeHtml {
+  return html`
+    ${renderHeader(p)}
+    <main id="main" tabindex="-1">
+      ${renderHero(p)} ${renderCredibility(p, opts)} ${renderWork(p, opts)} ${renderCapabilities(p)}
+      ${renderApproach(p)} ${renderContact(p)}
+    </main>
+    ${renderFooter(p, opts)}
+  `;
+}

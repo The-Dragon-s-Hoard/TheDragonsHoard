@@ -1,0 +1,240 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { profile } from '../content/profile.ts';
+import type { Profile } from '../content/types.ts';
+import { renderBody, renderProjectCard, srcsetOf } from './sections.ts';
+import { personJsonLd, renderHead, renderRobots, renderSitemap, safeJson } from './seo.ts';
+
+const prod = { showTodos: false, year: 2026 };
+const dev = { showTodos: true, year: 2026 };
+
+function parse(markup: string): Document {
+  return new DOMParser().parseFromString(`<!doctype html><body>${markup}</body>`, 'text/html');
+}
+
+describe('page body', () => {
+  const doc = parse(renderBody(profile, prod).value);
+
+  it('has exactly one h1 that names the person and role', () => {
+    const h1s = doc.querySelectorAll('h1');
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0]?.textContent).toContain(profile.person.name);
+    expect(h1s[0]?.textContent).toContain(profile.person.title);
+  });
+
+  it('has landmarks and a skip link that targets main', () => {
+    expect(doc.querySelector('header')).not.toBeNull();
+    expect(doc.querySelector('nav[aria-label]')).not.toBeNull();
+    expect(doc.querySelector('main#main')).not.toBeNull();
+    expect(doc.querySelector('footer')).not.toBeNull();
+    expect(doc.querySelector('a.skip-link')?.getAttribute('href')).toBe('#main');
+  });
+
+  it('never skips a heading level in page flow', () => {
+    const levels = [...doc.querySelectorAll('main h1, main h2, main h3, main h4')]
+      .filter((h) => !h.closest('dialog'))
+      .map((h) => Number(h.tagName[1]));
+    levels.reduce((prev, level) => {
+      expect(level - prev).toBeLessThanOrEqual(1);
+      return level;
+    });
+  });
+
+  it('every nav link points at a section that exists', () => {
+    const links = [...doc.querySelectorAll<HTMLAnchorElement>('.site-nav a')];
+    expect(links.length).toBeGreaterThanOrEqual(4);
+    for (const a of links) {
+      const id = a.getAttribute('href')?.slice(1) ?? '';
+      expect(doc.getElementById(id), `#${id}`).not.toBeNull();
+    }
+  });
+
+  it('renders one card and one dialog per project, wired together', () => {
+    const cards = doc.querySelectorAll('.card');
+    expect(cards).toHaveLength(profile.work.projects.length);
+    for (const opener of doc.querySelectorAll<HTMLElement>('[data-dialog-open]')) {
+      const dialog = doc.getElementById(opener.dataset.dialogOpen ?? '');
+      expect(dialog?.tagName).toBe('DIALOG');
+      expect(dialog?.getAttribute('aria-labelledby')).toBeTruthy();
+    }
+  });
+
+  it('shows the availability status from the content file', () => {
+    expect(doc.querySelector('.status')?.textContent).toContain(profile.availability.openLabel);
+    const closed: Profile = {
+      ...profile,
+      availability: { ...profile.availability, open: false },
+    };
+    const closedDoc = parse(renderBody(closed, prod).value);
+    expect(closedDoc.querySelector('.status--closed')?.textContent).toContain(
+      profile.availability.closedLabel,
+    );
+  });
+
+  it('labels every form control and links errors via aria-describedby', () => {
+    const form = doc.querySelector('form[data-contact]');
+    expect(form?.hasAttribute('novalidate')).toBe(true);
+    for (const control of form?.querySelectorAll('input, select, textarea') ?? []) {
+      const id = control.getAttribute('id');
+      expect(doc.querySelector(`label[for="${id}"]`), `label for ${id}`).not.toBeNull();
+    }
+    for (const field of ['name', 'email', 'message']) {
+      const described = doc.getElementById(`cf-${field}`)?.getAttribute('aria-describedby');
+      expect(described).toContain(`cf-${field}-error`);
+    }
+  });
+
+  it('hides the honeypot from people and assistive tech', () => {
+    const hp = doc.querySelector('.hp');
+    expect(hp?.getAttribute('aria-hidden')).toBe('true');
+    expect(hp?.querySelector('input')?.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('includes the "Built with" line and the year', () => {
+    const footer = doc.querySelector('footer')?.textContent ?? '';
+    expect(footer).toContain('Built with Vite and TypeScript');
+    expect(footer).toContain('© 2026');
+  });
+});
+
+describe('TODO handling', () => {
+  it('omits every TODO from production markup', () => {
+    const markup = renderBody(profile, prod).value;
+    expect(markup).not.toMatch(/TODO/);
+    expect(markup).not.toContain('class="todo"');
+  });
+
+  it('shows TODO markers in development', () => {
+    const markup = renderBody(profile, dev).value;
+    expect(markup).toContain('class="todo"');
+    expect(markup).toContain('TODO: Number of projects you have shipped to real users');
+  });
+
+  it('gives an all-TODO case study a graceful empty state in production', () => {
+    const doc = parse(renderBody(profile, prod).value);
+    const dialog = doc.getElementById('project-social-anxiety');
+    expect(dialog?.querySelector('.dialog__empty')).not.toBeNull();
+  });
+});
+
+describe('project images', () => {
+  it('renders srcset, sizes, explicit dimensions and lazy loading', () => {
+    const [first] = profile.work.projects;
+    if (!first) throw new Error('fixture needs a project');
+    const card = renderProjectCard(
+      {
+        ...first,
+        image: {
+          src: '/work/a-800.webp',
+          srcset: { 400: '/work/a-400.webp', 800: '/work/a-800.webp' },
+          alt: 'Dashboard screenshot',
+          width: 800,
+          height: 350,
+        },
+      },
+      0,
+      prod,
+    ).value;
+    const img = parse(card).querySelector('img');
+    expect(img?.getAttribute('srcset')).toBe('/work/a-400.webp 400w, /work/a-800.webp 800w');
+    expect(img?.getAttribute('sizes')).toBeTruthy();
+    expect(img?.getAttribute('width')).toBe('800');
+    expect(img?.getAttribute('height')).toBe('350');
+    expect(img?.getAttribute('loading')).toBe('lazy');
+    expect(img?.getAttribute('alt')).toBe('Dashboard screenshot');
+  });
+});
+
+describe('SEO', () => {
+  it('builds a Person JSON-LD with sameAs and knowsAbout', () => {
+    const ld = personJsonLd(profile);
+    expect(ld['@type']).toBe('Person');
+    expect(ld.name).toBe(profile.person.name);
+    expect(ld.jobTitle).toBe(profile.person.title);
+    expect(ld.url).toBe(`${profile.site.url}/`);
+    expect(ld.sameAs).toEqual([profile.person.links.github, profile.person.links.linkedin]);
+    expect(ld.knowsAbout).toEqual(profile.focusAreas);
+  });
+
+  it('cannot break out of the JSON-LD script tag', () => {
+    const out = safeJson({ x: '</script><script>alert(1)</script>' });
+    expect(out).not.toContain('<');
+    expect(JSON.parse(out)).toEqual({ x: '</script><script>alert(1)</script>' });
+  });
+
+  it('emits title, description, canonical, OG and Twitter tags', () => {
+    const head = renderHead(profile).value;
+    expect(head).toContain(`<title>${profile.site.title}</title>`);
+    expect(head).toContain('name="description"');
+    expect(head).toContain(`<link rel="canonical" href="${profile.site.url}/" />`);
+    for (const tag of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) {
+      expect(head).toContain(tag);
+    }
+    expect(head).toContain(`${profile.site.url}/og-image.png`);
+  });
+
+  it('generates robots.txt and sitemap.xml', () => {
+    expect(renderRobots(profile)).toContain(`Sitemap: ${profile.site.url}/sitemap.xml`);
+    const sitemap = renderSitemap(profile, new Date('2026-01-02T00:00:00Z'));
+    expect(sitemap).toContain(`<loc>${profile.site.url}/</loc>`);
+    expect(sitemap).toContain('<lastmod>2026-01-02</lastmod>');
+  });
+});
+
+describe('hero visual', () => {
+  it('defaults to a decorative code card built from profile facts', () => {
+    const doc = parse(renderBody(profile, prod).value);
+    const card = doc.querySelector('.hero__art');
+    expect(card?.getAttribute('aria-hidden')).toBe('true');
+    expect(card?.textContent).toContain(profile.person.name);
+    expect(card?.textContent).not.toContain('TODO');
+  });
+});
+
+describe('brand logo', () => {
+  const doc = parse(renderBody(profile, prod).value);
+
+  it('puts a decorative logo medallion in a labelled home link', () => {
+    const link = doc.querySelector('a.brand');
+    expect(link?.getAttribute('aria-label')).toContain(profile.person.name);
+    const img = link?.querySelector('.brand__medallion img');
+    expect(img?.getAttribute('alt')).toBe('');
+    expect(img?.getAttribute('width')).toBe(String(profile.brand.logo.width));
+    expect(img?.getAttribute('height')).toBe(String(profile.brand.logo.height));
+    expect(img?.getAttribute('srcset')).toMatch(/96w.*192w.*256w/);
+    expect(img?.getAttribute('sizes')).toBeTruthy();
+  });
+
+  it('gives screen readers a stable copy of animated figures', () => {
+    const counter = doc.querySelector('[data-count]');
+    expect(counter?.getAttribute('aria-hidden')).toBe('true');
+    expect(counter?.nextElementSibling?.classList.contains('sr-only')).toBe(true);
+    expect(counter?.nextElementSibling?.textContent).toBe(counter?.textContent);
+  });
+
+  it('serves the hero logo to desktop only, with dimensions and real alt text', () => {
+    const doc = parse(
+      renderBody({ ...profile, hero: { ...profile.hero, visual: 'logo' } }, prod).value,
+    );
+    const source = doc.querySelector('.hero__art source');
+    expect(source?.getAttribute('media')).toBe('(min-width: 1024px)');
+    expect(source?.getAttribute('srcset')).toMatch(/480w.*720w.*1040w/);
+    const img = doc.querySelector('.hero__art img');
+    expect(img?.getAttribute('src')).toMatch(/^data:image\/gif/);
+    expect(img?.getAttribute('alt')).toBe(profile.brand.logo.alt);
+    expect(img?.getAttribute('width')).toBe(String(profile.brand.logo.width));
+    expect(img?.getAttribute('height')).toBe(String(profile.brand.logo.height));
+  });
+
+  it('lists srcset candidates in ascending width order', () => {
+    expect(
+      srcsetOf({
+        src: '/b.webp',
+        srcset: { 800: '/b.webp', 200: '/a.webp' },
+        alt: 'x',
+        width: 1,
+        height: 1,
+      }),
+    ).toBe('/a.webp 200w, /b.webp 800w');
+  });
+});

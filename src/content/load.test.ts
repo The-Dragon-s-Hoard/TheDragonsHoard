@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import { collectTodos, isEmail, loadProfile, ProfileError, validateProfile } from './load.ts';
+import { profile } from './profile.ts';
+import { isTodo, todo, type Profile } from './types.ts';
+
+const clone = (): Profile => structuredClone(profile);
+
+describe('todo()', () => {
+  it('creates a recognizable placeholder', () => {
+    const t = todo('fill me');
+    expect(isTodo(t)).toBe(true);
+    expect(t.note).toBe('fill me');
+  });
+
+  it('does not treat ordinary values as TODOs', () => {
+    for (const value of ['todo', 0, null, undefined, [], {}, { kind: 'todo' }]) {
+      expect(isTodo(value)).toBe(false);
+    }
+  });
+});
+
+describe('collectTodos', () => {
+  it('reports dotted paths, including array indexes', () => {
+    const found = collectTodos({
+      a: todo('one'),
+      b: { c: [1, todo('two')] },
+      d: 'done',
+    });
+    expect(found).toEqual([
+      { path: 'a', note: 'one' },
+      { path: 'b.c[1]', note: 'two' },
+    ]);
+  });
+
+  it('returns nothing for a complete object', () => {
+    expect(collectTodos({ a: 1, b: ['x'], c: { d: true } })).toEqual([]);
+  });
+});
+
+describe('validateProfile', () => {
+  it('accepts the shipped profile', () => {
+    expect(validateProfile(profile)).toEqual([]);
+  });
+
+  it('flags a bad email, relative site URL and trailing slash', () => {
+    const p = clone();
+    p.person.email = 'not-an-email';
+    p.site.url = 'https://example.com/';
+    const problems = validateProfile(p);
+    expect(problems).toContain('person.email is not a valid email address');
+    expect(problems).toContain('site.url must not end with a slash');
+  });
+
+  it('flags duplicate and malformed project ids', () => {
+    const p = clone();
+    const [first] = p.work.projects;
+    if (!first) throw new Error('fixture needs a project');
+    p.work.projects.push({ ...first });
+    p.work.projects.push({ ...first, id: 'Bad Id' });
+    const problems = validateProfile(p);
+    expect(problems.some((m) => m.includes('is used more than once'))).toBe(true);
+    expect(problems.some((m) => m.includes('must be kebab-case'))).toBe(true);
+  });
+
+  it('requires alt text and dimensions on project images', () => {
+    const p = clone();
+    const first = p.work.projects[0];
+    if (!first) throw new Error('fixture needs a project');
+    first.image = { src: '/x.webp', srcset: { 400: '/x.webp' }, alt: ' ', width: 0, height: 10 };
+    const problems = validateProfile(p);
+    expect(problems.some((m) => m.endsWith('.image.alt must describe the image'))).toBe(true);
+    expect(problems.some((m) => m.endsWith('.image needs positive width and height'))).toBe(true);
+  });
+
+  it('enforces 3–5 capability pillars and 3–4 hero phrases', () => {
+    const p = clone();
+    p.capabilities.items = p.capabilities.items.slice(0, 2);
+    p.hero.builds = ['one'];
+    const problems = validateProfile(p);
+    expect(problems).toContain('capabilities.items should have 3 to 5 entries');
+    expect(problems).toContain('hero.builds should have 3 or 4 entries');
+  });
+
+  it('rejects non-integer metrics but allows TODOs', () => {
+    const p = clone();
+    p.credibility.yearsExperience = 2.5;
+    expect(validateProfile(p)).toContain(
+      'credibility.yearsExperience must be a non-negative whole number',
+    );
+    p.credibility.yearsExperience = todo('later');
+    expect(validateProfile(p)).toEqual([]);
+  });
+
+  it('accepts a root-relative résumé path', () => {
+    const p = clone();
+    p.person.links.resume = '/resume.pdf';
+    expect(validateProfile(p)).toEqual([]);
+    p.person.links.resume = 'resume.pdf';
+    expect(validateProfile(p)).toContain(
+      'person.links.resume must be a URL or a path starting with /',
+    );
+  });
+});
+
+describe('loadProfile', () => {
+  it('returns the profile with its TODO list', () => {
+    const { profile: loaded, todos } = loadProfile(profile);
+    expect(loaded).toBe(profile);
+    expect(todos.length).toBeGreaterThan(0);
+    expect(todos.every((t) => t.path && t.note)).toBe(true);
+  });
+
+  it('throws a ProfileError listing every problem', () => {
+    const p = clone();
+    p.person.name = '';
+    p.brand.logo.alt = '';
+    expect(() => loadProfile(p)).toThrow(ProfileError);
+    try {
+      loadProfile(p);
+    } catch (error) {
+      expect((error as ProfileError).problems).toHaveLength(2);
+    }
+  });
+});
+
+describe('isEmail', () => {
+  it.each(['a@b.co', ' name.surname+tag@example.org '])('accepts %s', (v) => {
+    expect(isEmail(v)).toBe(true);
+  });
+  it.each(['', 'a@b', 'a b@c.com', '@c.com', 'a@.'])('rejects %s', (v) => {
+    expect(isEmail(v)).toBe(false);
+  });
+});
+
+describe('content honesty', () => {
+  it('only states owner-supplied facts as non-TODO credibility values', () => {
+    expect(profile.credibility.yearsExperience).toBe(4);
+    expect(isTodo(profile.credibility.shippedProjects)).toBe(true);
+    expect(isTodo(profile.credibility.coreTechnologies)).toBe(true);
+    expect(profile.work.projects.every((p) => p.status !== 'shipped')).toBe(true);
+  });
+});

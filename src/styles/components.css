@@ -1,0 +1,678 @@
+/* Reusable components: buttons, chips, badges, cards, dialogs, form controls. */
+
+/* ── Buttons ────────────────────────────────────────── */
+
+.btn {
+  --btn-bg: var(--color-surface-2);
+  --btn-fg: var(--color-text);
+  --btn-border: var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-md);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn .icon {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.btn:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+/* Magnetic buttons: Motion owns transform (springs), CSS keeps colour and shadow. */
+.js [data-magnetic] {
+  transition-property: box-shadow, background-color, border-color;
+}
+
+.btn:hover .icon {
+  transform: translateX(2px);
+}
+
+.btn:active {
+  transform: translateY(var(--press-y)) scale(0.985);
+  box-shadow: var(--shadow-press);
+  transition-duration: var(--dur-fast);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring), var(--shadow-md);
+}
+
+.btn--primary {
+  --btn-bg: var(--color-accent);
+  --btn-fg: var(--color-on-accent);
+  --btn-border: transparent;
+}
+
+.btn--primary:hover {
+  --btn-bg: var(--color-accent-hover);
+}
+
+.btn--secondary {
+  --btn-bg: transparent;
+  --btn-border: var(--color-border-strong);
+  box-shadow: none;
+}
+
+.btn--secondary:hover {
+  --btn-bg: var(--color-surface-2);
+  box-shadow: var(--shadow-md);
+}
+
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  padding-inline: var(--space-3);
+  margin-inline-start: calc(var(--space-3) * -1);
+  box-shadow: none;
+  color: var(--color-accent);
+}
+
+.btn--ghost:hover {
+  --btn-bg: var(--color-accent-soft);
+  box-shadow: none;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.icon-btn:hover {
+  background: var(--color-surface-2);
+}
+
+.icon-btn:active {
+  transform: translateY(var(--press-y)) scale(0.96);
+  box-shadow: var(--shadow-press);
+  transition-duration: var(--dur-fast);
+}
+
+.icon-btn--sm {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+/* ── Links ──────────────────────────────────────────── */
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-base) var(--ease-out);
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.text-link .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.link-pill .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.link-pill:hover {
+  border-color: var(--color-accent);
+}
+
+.link-pill:active {
+  transform: translateY(var(--press-y));
+  transition-duration: var(--dur-fast);
+}
+
+/* ── Chips & badges ─────────────────────────────────── */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  padding: 0.25em 0.7em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.2em 0.65em;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid currentColor;
+}
+
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Shipped is the only filled badge, so it stands apart from the green in-progress outline. */
+.badge--shipped {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.badge--in-progress {
+  color: var(--color-accent);
+}
+
+.badge--concept {
+  color: var(--color-text-muted);
+}
+
+.badge--concept::before {
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+
+/* ── Project card ───────────────────────────────────── */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+  will-change: transform;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.card__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 7;
+  border-bottom: 1px solid var(--color-border);
+  background:
+    radial-gradient(120% 90% at 85% 0%, var(--color-accent-soft), transparent 60%),
+    linear-gradient(var(--color-border) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--color-surface-2);
+  background-blend-mode: normal, normal, normal, normal;
+}
+
+.card__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, var(--color-surface));
+  opacity: 0.85;
+}
+
+.card__art span {
+  position: relative;
+  z-index: var(--z-raised);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--color-accent);
+}
+
+.card__img {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.card__index {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.card__title {
+  font-size: var(--text-xl);
+}
+
+.card__summary {
+  color: var(--color-text-muted);
+}
+
+.card__role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+/* The whole card opens the case study; the optional link sits above it. */
+.card__open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.card__open:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.card:has(.card__open:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.card__link {
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+/* ── Dialog ─────────────────────────────────────────── */
+
+.dialog {
+  width: min(100% - 2 * var(--space-4), 44rem);
+  max-width: none;
+  max-height: min(88dvh, 52rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+  backdrop-filter: blur(4px);
+}
+
+html:not(.js) .dialog[open] {
+  animation: dialog-in var(--dur-slow) var(--ease-out);
+}
+
+.dialog[open]::backdrop {
+  animation: fade-in var(--dur-slow) var(--ease-out);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.dialog__panel {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .dialog__panel {
+    padding: var(--space-6) var(--space-7);
+  }
+}
+
+.dialog__head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.dialog__title {
+  margin-block: var(--space-3) var(--space-2);
+  font-size: var(--text-2xl);
+}
+
+.dialog__summary {
+  color: var(--color-text-muted);
+}
+
+.dialog__meta {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--color-border);
+}
+
+@media (min-width: 768px) {
+  .dialog__meta:has(> div + div) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.dialog__meta dt {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.dialog__body {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.dialog__section h4 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.dialog__section h4::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.5em;
+  border-radius: 2px;
+  background: var(--color-accent);
+  vertical-align: 0.1em;
+}
+
+.dialog__empty {
+  color: var(--color-text-muted);
+}
+
+/* ── Form controls ──────────────────────────────────── */
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field label {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.field__optional {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: max(16px, var(--text-base)); /* ≥16px prevents iOS zoom on focus */
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.field textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.field select {
+  appearance: none;
+  padding-right: var(--space-7);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+    linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) 52%,
+    calc(100% - 16px) 52%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--color-text-muted);
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow:
+    0 0 0 3px var(--color-accent-soft),
+    0 0 0 1px var(--color-focus);
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.field__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-danger);
+}
+
+.field__error[hidden] {
+  display: none;
+}
+
+.field__error::before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--color-danger);
+  color: var(--color-bg);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ── Copy button ────────────────────────────────────── */
+
+.copy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.copy-btn:hover {
+  background: var(--color-surface-2);
+}
+
+.copy-btn:active {
+  transform: translateY(var(--press-y)) scale(0.97);
+  transition-duration: var(--dur-fast);
+}
+
+.copy-btn__icon {
+  display: grid;
+}
+
+.copy-btn__icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.copy-btn__icon--done {
+  display: none;
+}
+
+.copy-btn.is-copied {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.copy-btn.is-copied .copy-btn__icon--copy {
+  display: none;
+}
+
+.copy-btn.is-copied .copy-btn__icon--done {
+  display: grid;
+  animation: pop var(--dur-slow) var(--ease-out);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+.copy-status {
+  min-height: 1.5em;
+  font-size: var(--text-sm);
+  color: var(--color-success);
+}
