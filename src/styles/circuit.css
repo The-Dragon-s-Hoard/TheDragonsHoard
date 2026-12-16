@@ -1008,7 +1008,8 @@ ol.span {
   padding-left: calc(var(--pad) + var(--space-3));
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--color-text-muted);
+  /* Full text colour: the scroll-lit circuit field can pass behind these labels. */
+  color: var(--color-text);
 }
 
 ol.span::before {

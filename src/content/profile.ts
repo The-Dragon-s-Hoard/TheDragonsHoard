@@ -24,7 +24,9 @@ export const profile: Profile = {
       'building tested, accessible web apps with TypeScript, React, and PostgreSQL.',
     locale: 'en_US',
     ogImage: '/og-image.png',
-    ogImageAlt: 'Philip R. McDavid-Hodder, Software Engineer',
+    ogImageAlt:
+      'Philip R. McDavid-Hodder, Software Engineer, available for freelance work, beside a ' +
+      'screenshot of the live Veldrune app.',
   },
 
   // Source artwork lives in /brand (not deployed). After replacing brand/logo.png,

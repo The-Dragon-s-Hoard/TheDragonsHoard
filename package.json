@@ -16,6 +16,7 @@
     "format:check": "prettier --check .",
     "qa:visual": "node scripts/visual-check.ts",
     "brand": "node scripts/generate-brand.ts",
+    "og": "node scripts/og-image.ts",
     "figures": "node scripts/veldrune-figures.ts"
   },
   "devDependencies": {

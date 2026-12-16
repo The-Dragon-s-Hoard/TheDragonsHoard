@@ -33,7 +33,9 @@ function initCards(): void {
       animate(
         card,
         { rotateX, rotateY, y: -4, transformPerspective: TILT_PERSPECTIVE },
-        SPRING_SOFT,
+        // The perspective is a fixed stage, not part of the motion: springing it up from 0
+        // made the first hover swoop the card in from an extreme 3D angle.
+        { ...SPRING_SOFT, transformPerspective: { duration: 0 } },
       );
     });
     card.addEventListener('pointerleave', () => {

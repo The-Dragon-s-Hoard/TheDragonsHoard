@@ -192,7 +192,8 @@ export function renderCaseStudyBody(p: Profile, project: Project, opts: RenderOp
         </a>
         ${visitLink(project, 'secondary')}
       </nav>
+      ${renderToTop()}
     </main>
-    ${projectViewer(project)} ${renderFooter(p, opts, HOME)} ${renderToTop()}
+    ${projectViewer(project)} ${renderFooter(p, opts, HOME)}
   `;
 }

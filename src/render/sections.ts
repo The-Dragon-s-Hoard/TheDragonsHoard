@@ -1072,7 +1072,8 @@ export function renderBody(p: Profile, opts: RenderOptions): SafeHtml {
     <main id="main" tabindex="-1">
       ${renderHero(p)} ${renderCredibility(p, opts)} ${renderWork(p, opts)} ${renderCapabilities(p)}
       ${renderApproach(p)} ${renderContact(p)}
+      ${renderToTop()}
     </main>
-    ${renderFooter(p, opts)} ${renderToTop()}
+    ${renderFooter(p, opts)}
   `;
 }

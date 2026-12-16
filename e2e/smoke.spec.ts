@@ -271,3 +271,22 @@ test.describe('case-study page', () => {
     await expect(page).toHaveURL(/\/work\/veldrune\/$/);
   });
 });
+
+test('cards tilt on a fixed 3D stage from the very first hover', async ({ page }) => {
+  test.skip(isMobile(page), 'tilt is for fine pointers only');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const sel of ['#work .card', '#capabilities .pillar', '#approach .step__card']) {
+    const card = page.locator(sel).first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toBeVisible();
+    await page.waitForTimeout(1200); // let the scroll reveal finish
+    const box = await card.boundingBox();
+    if (!box) throw new Error(`${sel} has no box`);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 });
+    // The perspective never animates: a short one mid-spring swoops the card in.
+    await expect
+      .poll(() => card.evaluate((el) => (el as HTMLElement).style.transform))
+      .toContain('perspective(1100px)');
+    await page.mouse.move(2, 2);
+  }
+});
