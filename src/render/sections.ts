@@ -350,7 +350,7 @@ export function renderCredibility(p: Profile, opts: RenderOptions): SafeHtml {
                   (href) =>
                     html`<li>
                 <a class="link-pill" href="${href}" ${linkAttrs(href)}
-                  >${icons.file} Résumé (PDF)</a
+                  >${icons.file} Résumé</a
                 >
               </li>`,
                   (m) => html`<li>${m}</li>`,

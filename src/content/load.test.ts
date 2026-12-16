@@ -171,6 +171,16 @@ describe('Veldrune figures', () => {
     expect(monthYear('2026-11-22')).toBe('November 2026');
   });
 
+  it('drives the résumé bullets and period', () => {
+    const project = profile.work.projects.find((p) => p.id === 'veldrune');
+    const bullets = project?.highlights?.join(' ') ?? '';
+    expect(project?.period).toBe(`${monthYear(veldrune.firstCommit)} – present`);
+    expect(bullets).toContain(`${veldrune.featureAreas} feature areas`);
+    expect(bullets).toContain(`${veldrune.edgeFunctions} Deno Edge Functions`);
+    expect(bullets).toContain(`more than ${moreThan(veldrune.tests, 50)} unit tests`);
+    expect(bullets).toContain(`more than ${moreThan(veldrune.migrations, 10)} database migrations`);
+  });
+
   it('drives the stats and the case-study copy', () => {
     const stat = (key: string) => profile.credibility.stats.find((s) => s.key === key)?.value;
     expect(stat('commits')).toBe(floorTo(veldrune.commits, 50));

@@ -151,6 +151,7 @@ export function renderSitemap(p: Profile, lastmod: Date): string {
     ...p.work.projects
       .filter((project) => project.caseStudy)
       .map((project) => ({ loc: caseStudyUrl(p, project), priority: '0.8' })),
+    { loc: absoluteUrl(p, '/resume/'), priority: '0.7' },
   ];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',

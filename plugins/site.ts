@@ -3,10 +3,11 @@ import { join } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { profile } from '../src/content/profile.ts';
 import { loadProfile } from '../src/content/load.ts';
-import type { Profile, Project } from '../src/content/types.ts';
+import type { Profile } from '../src/content/types.ts';
 import { caseStudyProjects, renderCaseStudyBody } from '../src/render/case-study.ts';
 import type { RenderOptions } from '../src/render/options.ts';
-import { renderBody } from '../src/render/sections.ts';
+import { RESUME_PATH, renderResumeBody, renderResumeHead } from '../src/render/resume.ts';
+import { caseStudyPath, renderBody } from '../src/render/sections.ts';
 import {
   basePath,
   renderCaseStudyHead,
@@ -24,20 +25,43 @@ const MARK = {
   body: ['<!--page:body-->', '<!--/page:body-->'],
 } as const;
 
-/** The case-study project a request path is for, e.g. "/work/veldrune/", if any. */
-function projectForPath(content: Profile, path: string | undefined): Project | undefined {
-  const id = /^\/work\/([a-z0-9-]+)\/?(?:index\.html)?(?:[?#].*)?$/.exec(
-    (path ?? '').slice(SITE_BASE.length - 1),
-  )?.[1];
-  return caseStudyProjects(content).find((project) => project.id === id);
+interface Page {
+  /** Served path, e.g. "/work/veldrune/". */
+  path: string;
+  render: (opts: RenderOptions) => { head: string; body: string };
 }
 
-function renderPage(content: Profile, project: Project | undefined, opts: RenderOptions) {
-  return project
-    ? {
+/** Every page besides the home page: each case study, and the résumé. */
+function extraPages(content: Profile): Page[] {
+  return [
+    ...caseStudyProjects(content).map((project) => ({
+      path: caseStudyPath(project),
+      render: (opts: RenderOptions) => ({
         head: renderCaseStudyHead(content, project).value,
         body: renderCaseStudyBody(content, project, opts).value,
-      }
+      }),
+    })),
+    {
+      path: RESUME_PATH,
+      render: (opts: RenderOptions) => ({
+        head: renderResumeHead(content).value,
+        body: renderResumeBody(content, opts).value,
+      }),
+    },
+  ];
+}
+
+/** The page a request path is for ("/work/veldrune", "/resume/index.html"), if any. */
+function pageForPath(content: Profile, url: string | undefined): Page | undefined {
+  const path = `/${(url ?? '').slice(SITE_BASE.length).split(/[?#]/)[0] ?? ''}`
+    .replace(/index\.html$/, '')
+    .replace(/\/?$/, '/');
+  return extraPages(content).find((page) => page.path === path);
+}
+
+function renderPage(content: Profile, page: Page | undefined, opts: RenderOptions) {
+  return page
+    ? page.render(opts)
     : { head: renderHead(content).value, body: renderBody(content, opts).value };
 }
 
@@ -54,9 +78,9 @@ function replaceMarked(source: string, part: 'head' | 'body', markup: string): s
  * Pre-renders the page from `src/content/profile.ts` into index.html,
  * and emits robots.txt and sitemap.xml at build time.
  *
- * Projects with a `caseStudy` also get their own page at /work/<id>/index.html. The build
- * makes it from the finished index.html (same styles, script and preloads) with the
- * head and body swapped; the dev server renders it when that path is requested.
+ * Each case study (/work/<id>/) and the résumé (/resume/) get pages of their own. The build
+ * makes them from the finished index.html (same styles, script and preloads) with the
+ * head and body swapped; the dev server renders one when its path is requested.
  *
  * Dev server: TODO placeholders are shown. Build: they are hidden
  * (set SHOW_TODOS=1 to show them in a build, e.g. for a review deploy).
@@ -91,7 +115,7 @@ export function sitePlugin(): Plugin {
         // Dev server: unknown paths fall back to index.html, so render the page they name.
         const page = renderPage(
           content,
-          isBuild ? undefined : projectForPath(content, ctx.originalUrl),
+          isBuild ? undefined : pageForPath(content, ctx.originalUrl),
           opts,
         );
         return source
@@ -99,14 +123,14 @@ export function sitePlugin(): Plugin {
           .replace('<!--site:body-->', MARK.body[0] + page.body + MARK.body[1]);
       },
     },
-    // After the home page is written, make each case-study page from it.
+    // After the home page is written, make every other page from it.
     writeBundle() {
       const showTodos = process.env.SHOW_TODOS === '1';
       const opts = { showTodos, year: new Date().getFullYear() };
       const home = readFileSync(join(outDir, 'index.html'), 'utf8');
-      for (const project of caseStudyProjects(content)) {
-        const page = renderPage(content, project, opts);
-        const dir = join(outDir, 'work', project.id);
+      for (const extra of extraPages(content)) {
+        const page = renderPage(content, extra, opts);
+        const dir = join(outDir, ...extra.path.split('/').filter(Boolean));
         mkdirSync(dir, { recursive: true });
         writeFileSync(
           join(dir, 'index.html'),

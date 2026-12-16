@@ -70,6 +70,10 @@ export interface Project {
   gallery?: GalleryImage[];
   /** Give the project its own case-study page at /work/<id>/. */
   caseStudy?: CaseStudy;
+  /** Résumé bullets: what was built and how, each one a fact the case study backs up. */
+  highlights?: string[];
+  /** Résumé date line, e.g. "November 2026 – present". */
+  period?: string;
   problem: Maybe<string>;
   approach: Maybe<string>;
   outcome: Maybe<string>;
@@ -167,6 +171,13 @@ export interface Profile {
   };
   /** Used for JSON-LD `knowsAbout`. */
   focusAreas: string[];
+  /** The résumé page (/resume/) and its PDF. Everything else on it comes from this file. */
+  resume: {
+    /** Two or three sentences at the top of the résumé. */
+    summary: string;
+    /** File name offered when the PDF is downloaded. */
+    pdfName: string;
+  };
   work: {
     heading: string;
     intro: string;

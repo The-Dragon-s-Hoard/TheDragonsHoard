@@ -143,6 +143,11 @@ export function validateProfile(p: Profile): string[] {
     }
   });
 
+  required(p.resume.summary, 'resume.summary');
+  if (!/^[\w.-]+\.pdf$/.test(p.resume.pdfName)) {
+    problems.push('resume.pdfName must be a plain file name ending in .pdf');
+  }
+
   if (p.work.span.length < 2 || p.work.span.length > 6) {
     problems.push('work.span should have 2 to 6 layers');
   }

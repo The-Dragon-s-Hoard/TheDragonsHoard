@@ -4,7 +4,7 @@
   "description": "Personal developer website for Philip R. McDavid-Hodder",
   "scripts": {
     "prebuild": "node scripts/veldrune-figures.ts",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/resume-pdf.ts",
     "dev": "vite",
     "preview": "vite preview",
     "lint": "eslint .",

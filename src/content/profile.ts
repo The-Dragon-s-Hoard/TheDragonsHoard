@@ -56,7 +56,8 @@ export const profile: Profile = {
     links: {
       github: 'https://github.com/The-Dragon-s-Hoard',
       linkedin: 'https://www.linkedin.com/in/theunprofessionalprofessional/',
-      // No résumé yet. To add one, put the PDF in /public and add: resume: '/resume.pdf',
+      // The résumé page; its PDF is printed from it at build time (scripts/resume-pdf.ts).
+      resume: '/resume/',
     },
   },
 
@@ -114,6 +115,14 @@ export const profile: Profile = {
     education: 'Lambda School — Full Stack Web Development',
   },
 
+  resume: {
+    summary:
+      'Full-stack software engineer building tested, accessible web applications with ' +
+      'TypeScript, React, and PostgreSQL. I design, build, and ship end to end: the data ' +
+      'model, the API, the interface, and the tests and checks that keep all three working.',
+    pdfName: 'Philip-R-McDavid-Hodder-Resume.pdf',
+  },
+
   focusAreas: [
     'Full-stack development',
     'Web application development',
@@ -167,6 +176,26 @@ export const profile: Profile = {
           width: 1280,
           height: 560,
         },
+        period: `${monthYear(veldrune.firstCommit)} – present`,
+        // Résumé bullets. Each restates something the case study below already shows.
+        highlights: [
+          'Designed, built, and shipped a household command center solo, from product and ' +
+            `design to infrastructure: ${veldrune.featureAreas} feature areas and more than ` +
+            `${moreThan(veldrune.commits, 50)} commits, live at veldruneapp.com.`,
+          'Delivered a shared calendar with two-way Google Calendar sync, shopping list, ' +
+            'pantry, recipe book, meal plan, chores, pets, garden, budget, and messages, as a ' +
+            'web app that installs to a phone, works offline for reading and shopping, and ' +
+            'sends notifications.',
+          'Made row-level security on every PostgreSQL table the real permission check, with ' +
+            `its own SQL test suite, across more than ${moreThan(veldrune.migrations, 10)} ` +
+            'database migrations.',
+          `Wrote ${veldrune.edgeFunctions} Deno Edge Functions for calendar sync, push ` +
+            'notifications, recipe import, and price, nutrition, and weather lookups against ' +
+            'Kroger, USDA FoodData Central, and the National Weather Service.',
+          `Backed it with more than ${moreThan(veldrune.tests, 50)} unit tests and CI that ` +
+            'type-checks, lints, tests, audits, and builds every push, plus a browser check of ' +
+            'every page at phone, tablet, and desktop widths with an axe-core accessibility scan.',
+        ],
         // Its own page at /work/veldrune/. Figures come from content/veldrune-figures.json.
         caseStudy: {
           description:

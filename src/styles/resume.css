@@ -1,0 +1,357 @@
+/* The résumé page (render/resume.ts): /resume/. On screen it is a sheet on the circuit
+   board; printed, and so in its PDF (scripts/resume-pdf.ts), it is plain black on white. */
+
+.resume-hero {
+  padding-bottom: var(--space-6);
+}
+
+/* One centred column, the sheet's width, for the breadcrumbs, the buttons and the sheet. */
+.resume-page .container {
+  width: min(100% - 2 * var(--gutter), 52rem);
+}
+
+.resume-hero__actions {
+  margin-top: 0;
+}
+
+.resume {
+  --resume-rule: var(--color-border);
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  margin-bottom: var(--space-section);
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  background-image: var(--surface-sheen);
+  box-shadow: var(--depth-3);
+}
+
+@media (min-width: 768px) {
+  .resume {
+    padding: var(--space-7) var(--space-7);
+  }
+}
+
+/* A lit trace down the sheet's left edge, ending in a pad at the name. */
+.resume::before {
+  content: '';
+  position: absolute;
+  top: var(--space-7);
+  bottom: var(--space-7);
+  left: -1px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--color-accent), transparent);
+}
+
+.resume__head {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--resume-rule);
+}
+
+.resume__name {
+  font-size: var(--text-3xl);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.resume__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.resume__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.resume__contact a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 0.2em;
+}
+
+.resume__contact a:hover {
+  color: var(--color-text);
+  text-decoration-color: var(--color-accent);
+}
+
+.resume__section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.resume__section h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Section labels carry the eyebrow trace and pad. */
+.resume__section h2::before {
+  content: '';
+  width: 1.75rem;
+  height: 7px;
+  background:
+    radial-gradient(circle at calc(100% - 3.5px) 50%, var(--color-accent) 2.5px, transparent 3px),
+    linear-gradient(90deg, transparent, var(--color-accent) 40%) 0 50% / calc(100% - 4px) 1px
+      no-repeat;
+}
+
+.resume__section > p {
+  max-width: 68ch;
+  line-height: 1.65;
+}
+
+.resume__skills {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .resume__skills > div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-4);
+  }
+}
+
+.resume__skills dt {
+  font-weight: 600;
+}
+
+.resume__skills dd {
+  color: var(--color-text-muted);
+}
+
+.resume__entry {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.resume__entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.resume__entry-head h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-xl);
+}
+
+.resume__entry-link {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.resume__period,
+.resume__role {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.resume__role {
+  font-style: italic;
+}
+
+ul.resume__bullets {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The pad sits in its own grid column, not absolutely positioned: positioned elements
+   are painted last, which moved the bullets to the end of the PDF's text (and so of what
+   an applicant-tracking system reads). */
+.resume__bullets li {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  column-gap: var(--space-3);
+  max-width: 72ch;
+  line-height: 1.6;
+}
+
+/* Each bullet is a small pad on the board. */
+.resume__bullets li::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-top: calc(0.8em - 4px);
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+}
+
+.resume__stack {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.resume__stack span {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.resume__more {
+  font-size: var(--text-sm);
+}
+
+.resume__more a {
+  color: var(--color-accent);
+}
+
+/* ── Print and PDF: the sheet alone, black on white, letter size ── */
+
+@page {
+  size: letter;
+  margin: 0.55in 0.6in;
+}
+
+@media print {
+  /* Scoped to the résumé page: this stylesheet loads on every page. */
+  html:has(.resume-page) {
+    color-scheme: light;
+  }
+
+  html:has(.resume-page),
+  body:has(.resume-page) {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 10.5pt;
+  }
+
+  body:has(.resume-page)
+    :is(
+      .skip-link,
+      .scroll-progress,
+      .site-header,
+      .site-footer,
+      .to-top,
+      .loader,
+      .resume-hero,
+      .circuit-field,
+      .resume__more
+    ) {
+    display: none !important;
+  }
+
+  .resume-page .container {
+    width: 100%;
+    max-width: none;
+  }
+
+  .resume {
+    --resume-rule: #c8cfc9;
+    gap: 14pt;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: #111;
+  }
+
+  .resume::before {
+    display: none;
+  }
+
+  .resume__head {
+    gap: 3pt;
+    padding-bottom: 10pt;
+  }
+
+  .resume__name {
+    font-size: 24pt;
+    color: #111;
+  }
+
+  .resume__title {
+    font-size: 12pt;
+    color: #1e6b32;
+  }
+
+  .resume__contact,
+  .resume__period,
+  .resume__role,
+  .resume__skills dd,
+  .resume__stack,
+  .resume__section h2 {
+    color: #3c4540;
+  }
+
+  .resume__contact a,
+  .resume__entry-link {
+    color: #1e6b32;
+    text-decoration: none;
+  }
+
+  .resume__section {
+    gap: 6pt;
+    break-inside: avoid;
+  }
+
+  .resume__section h2 {
+    font-size: 9pt;
+  }
+
+  .resume__section h2::before {
+    background:
+      radial-gradient(circle at calc(100% - 3.5px) 50%, #1e6b32 2.5px, transparent 3px),
+      linear-gradient(90deg, transparent, #1e6b32 40%) 0 50% / calc(100% - 4px) 1px no-repeat;
+  }
+
+  .resume__entry-head h3 {
+    font-size: 13pt;
+    color: #111;
+  }
+
+  ul.resume__bullets {
+    gap: 4pt;
+  }
+
+  .resume__bullets li {
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+
+  .resume__bullets li::before {
+    border-color: #1e6b32;
+  }
+
+  .resume__stack span {
+    color: #111;
+  }
+
+  /* Nothing on the sheet waits on a scroll reveal or animates when printed. */
+  .resume-page .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

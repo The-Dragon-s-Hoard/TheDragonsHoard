@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { profile } from '../content/profile.ts';
 import { todo, type Profile } from '../content/types.ts';
 import { caseStudyProjects, renderCaseStudyBody } from './case-study.ts';
+import { renderResumeBody, renderResumeHead, resumeProjects } from './resume.ts';
 import { renderBody, renderProjectCard, srcsetOf } from './sections.ts';
 import {
   absoluteUrl,
@@ -210,6 +211,71 @@ describe('case-study screenshots', () => {
   });
 });
 
+describe('résumé page', () => {
+  const doc = parse(renderResumeBody(profile, prod).value);
+  const head = parse(renderResumeHead(profile).value);
+  const sheet = doc.querySelector('article.resume');
+
+  it('has one h1 naming the person, and sections in résumé order', () => {
+    expect([...doc.querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual([
+      profile.person.name,
+    ]);
+    expect([...(sheet?.querySelectorAll('h2') ?? [])].map((h) => h.textContent)).toEqual([
+      'Summary',
+      'Skills',
+      'Projects',
+      'Education',
+    ]);
+    expect(doc.querySelector('[data-loader]')).toBeNull();
+  });
+
+  it('lists contact details as readable addresses that also print', () => {
+    const contact = [...(sheet?.querySelectorAll('.resume__contact li') ?? [])].map((li) =>
+      li.textContent?.trim(),
+    );
+    expect(contact).toEqual([
+      profile.person.location,
+      profile.person.email,
+      'thedragonshoard.dev',
+      'github.com/The-Dragon-s-Hoard',
+      'linkedin.com/in/theunprofessionalprofessional',
+    ]);
+  });
+
+  it('shows each project with its period, role, highlights and stack', () => {
+    const projects = resumeProjects(profile);
+    expect(projects.map((p) => p.id)).toEqual(['veldrune']);
+    const entry = sheet?.querySelector('.resume__entry');
+    const veldrune = projects[0];
+    expect(entry?.querySelector('.resume__period')?.textContent).toBe(veldrune?.period);
+    expect(
+      [...(entry?.querySelectorAll('.resume__bullets li') ?? [])].map((li) => li.textContent),
+    ).toEqual(veldrune?.highlights);
+    expect(entry?.querySelector('a[href="/work/veldrune/"]')).not.toBeNull();
+  });
+
+  it('offers the PDF for download, and the home page links to the résumé', () => {
+    const download = doc.querySelector('a[download]');
+    expect(download?.getAttribute('href')).toBe('/resume.pdf');
+    expect(download?.getAttribute('download')).toBe(profile.resume.pdfName);
+    const home = parse(renderBody(profile, prod).value);
+    expect(home.querySelector('.cred__links a[href="/resume/"]')?.textContent).toContain('Résumé');
+  });
+
+  it('has its own head and is in the sitemap', () => {
+    expect(head.querySelector('title')?.textContent).toBe(`Résumé · ${profile.person.name}`);
+    expect(head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${profile.site.url}/resume/`,
+    );
+    expect(head.querySelector('link[type="application/pdf"]')?.getAttribute('href')).toBe(
+      `${profile.site.url}/resume.pdf`,
+    );
+    expect(renderSitemap(profile, new Date('2026-12-16'))).toContain(
+      `<loc>${profile.site.url}/resume/</loc>`,
+    );
+  });
+});
+
 describe('loading coin', () => {
   it('loads its logo lazily, so a skipped coin never fetches it', () => {
     const doc = parse(renderBody(profile, prod).value);
@@ -411,8 +477,10 @@ describe('brand logo', () => {
 
 describe('optional credibility fields', () => {
   it('leaves out the résumé link and shipped stat when they are omitted', () => {
-    const markup = renderBody(profile, dev).value;
-    expect(profile.person.links.resume).toBeUndefined();
+    const links = { ...profile.person.links };
+    delete links.resume;
+    const without: Profile = { ...profile, person: { ...profile.person, links } };
+    const markup = renderBody(without, dev).value;
     expect(profile.credibility.shippedProjects).toBeUndefined();
     expect(markup).not.toContain('Résumé');
     expect(markup).not.toContain('Projects shipped');

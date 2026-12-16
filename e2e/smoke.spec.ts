@@ -300,3 +300,17 @@ test('the loading coin plays once per visit', async ({ page }) => {
   await expect(page.locator('[data-loader]')).toHaveCount(0);
   await expect(page.locator('.hero__name')).toHaveCSS('opacity', '1');
 });
+
+test('résumé page loads from the home page and its PDF downloads', async ({ page }) => {
+  await page.getByRole('link', { name: 'Résumé' }).first().click();
+  await expect(page).toHaveURL(/\/resume\/$/);
+  await expect(page.locator('h1')).toHaveText('Philip R. McDavid-Hodder');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: 'Download PDF' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('Philip-R-McDavid-Hodder-Resume.pdf');
+  const response = await page.request.get('./resume.pdf');
+  expect(response.headers()['content-type']).toContain('application/pdf');
+  expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+});
