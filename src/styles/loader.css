@@ -21,7 +21,7 @@
     opacity 0.45s var(--ease-out),
     visibility 0s linear 0.45s;
   /* If script never clears it (features/loader.ts), it clears itself. */
-  animation: loader-out 0.45s var(--ease-out) 6.5s forwards;
+  animation: loader-out 0.45s var(--ease-out) 4s forwards;
 }
 
 html:not(.js) .loader,

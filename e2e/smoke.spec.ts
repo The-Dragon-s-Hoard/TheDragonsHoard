@@ -292,8 +292,10 @@ test('cards tilt on a fixed 3D stage from the very first hover', async ({ page }
 });
 
 test('the loading coin plays once per visit', async ({ page }) => {
-  // First page of the visit: the coin is up.
-  await expect(page.locator('[data-loader]')).toBeVisible();
+  // First page of the visit: the coin played (it marks the visit), and it lifts soon
+  // after the page has loaded rather than holding it for a fixed few seconds.
+  expect(await page.evaluate(() => sessionStorage.getItem('loader-seen'))).toBe('1');
+  await expect(page.locator('[data-loader]')).toHaveCount(0, { timeout: 3000 });
   // Any later page in the same visit skips it, and the hero is not held back.
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/loader-seen/);
