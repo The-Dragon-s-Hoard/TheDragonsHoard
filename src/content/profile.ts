@@ -114,7 +114,6 @@ export const profile: Profile = {
         role: 'Solo build — product, design, frontend, and backend',
         stack: ['React', 'TypeScript', 'Vite', 'TanStack Query', 'Radix UI', 'Supabase', 'Vercel'],
         status: 'in-progress',
-        link: { href: 'https://github.com/The-Dragon-s-Hoard/veldrune', label: 'View code' },
         // Captured from Veldrune's sample-data mode (no real household data).
         image: {
           src: '/work/veldrune-1280.webp',
