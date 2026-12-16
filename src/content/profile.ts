@@ -123,9 +123,10 @@ export const profile: Profile = {
   work: {
     heading: 'Current project',
     intro:
-      'What I am building now, solo and end to end: from the database schema and its security ' +
-      'rules to the interface and the CI pipeline. Status labels are literal: nothing is ' +
+      'What I am building now, solo and end to end. Status labels are literal: nothing is ' +
       'marked live until it is.',
+    // Each is a layer of Veldrune that I built (see its case study).
+    span: ['Schema', 'Security rules', 'Server functions', 'Interface', 'Tests & CI'],
     projects: [
       {
         id: 'veldrune',
@@ -163,6 +164,34 @@ export const profile: Profile = {
           alt: 'Veldrune’s Overview page in dark mode: today’s date, a household setup checklist, and tabs for the calendar, shopping, kitchen, chores, pets, health, garden, and budget.',
           width: 1280,
           height: 560,
+        },
+        // Its own page at /work/veldrune/. Figures come from content/veldrune-figures.json.
+        caseStudy: {
+          description:
+            'How Philip R. McDavid-Hodder designed, built, tested, and shipped Veldrune, a ' +
+            'household command center, solo: React, TypeScript, Supabase, and PostgreSQL.',
+          figures: [
+            {
+              key: 'commits',
+              label: 'Commits',
+              value: floorTo(veldrune.commits, 50),
+              atLeast: true,
+            },
+            {
+              key: 'tests',
+              label: 'Unit tests',
+              value: floorTo(veldrune.tests, 50),
+              atLeast: true,
+            },
+            {
+              key: 'migrations',
+              label: 'Database migrations',
+              value: floorTo(veldrune.migrations, 10),
+              atLeast: true,
+            },
+            { key: 'edgeFunctions', label: 'Edge Functions', value: veldrune.edgeFunctions },
+            { key: 'featureAreas', label: 'Feature areas', value: veldrune.featureAreas },
+          ],
         },
         // Also from sample-data mode, cropped below the app header.
         gallery: [

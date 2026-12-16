@@ -44,13 +44,16 @@ export function srcsetOf(img: ResponsiveImage, widths?: number[]): string {
     .join(', ');
 }
 
-function srcFor(img: ResponsiveImage, width: number): string {
+export function srcFor(img: ResponsiveImage, width: number): string {
   return img.srcset[width] ?? img.src;
 }
 
-const external = (href: string) => /^https?:\/\//.test(href);
+/** Where a project's case-study page is served (render/case-study.ts, plugins/site.ts). */
+export const caseStudyPath = (project: Project): string => `/work/${project.id}/`;
 
-function linkAttrs(href: string): SafeHtml {
+export const external = (href: string) => /^https?:\/\//.test(href);
+
+export function linkAttrs(href: string): SafeHtml {
   return external(href) ? html` target="_blank" rel="noopener noreferrer"` : html``;
 }
 
@@ -65,7 +68,11 @@ function initials(title: string): string {
 
 // ─── Header ────────────────────────────────────────────────────────────────
 
-export function renderHeader(p: Profile): SafeHtml {
+/**
+ * The site header. On the home page its links are in-page anchors; elsewhere `home` is the
+ * home page's URL, so the same links lead back to its sections and the logo leads home.
+ */
+export function renderHeader(p: Profile, home = ''): SafeHtml {
   const a = p.availability;
   return html`
     <a class="skip-link" href="#main">Skip to content</a>
@@ -73,7 +80,11 @@ export function renderHeader(p: Profile): SafeHtml {
       ><span class="scroll-progress__spark"></span></div>
     <header class="site-header">
       <div class="container site-header__inner">
-        <a class="brand" href="#top" aria-label="${p.person.name}, back to top">
+        <a
+          class="brand"
+          href="${home || '#top'}"
+          aria-label="${p.person.name}, ${home ? 'home' : 'back to top'}"
+        >
           <span class="brand__medallion">
             <img
               class="brand__logo"
@@ -102,7 +113,9 @@ export function renderHeader(p: Profile): SafeHtml {
           <ul class="site-nav__list" id="primary-menu" role="list">
             ${NAV_ITEMS.map(
               (item) =>
-                html`<li><a class="site-nav__link" href="#${item.id}">${item.label}</a></li>`,
+                html`<li>
+                  <a class="site-nav__link" href="${home}#${item.id}">${item.label}</a>
+                </li>`,
             )}
           </ul>
           <span class="site-nav__rail" aria-hidden="true"
@@ -112,7 +125,7 @@ export function renderHeader(p: Profile): SafeHtml {
 
         <a
           class="status current-host ${a.open ? 'status--open' : 'status--closed'}"
-          href="#contact"
+          href="${home}#contact"
         >
           <span class="current-ring" aria-hidden="true"></span>
           <span class="status__dot" aria-hidden="true"></span>
@@ -351,7 +364,7 @@ export function renderCredibility(p: Profile, opts: RenderOptions): SafeHtml {
 
 // ─── Work ──────────────────────────────────────────────────────────────────
 
-function statusBadge(status: ProjectStatus): SafeHtml {
+export function statusBadge(status: ProjectStatus): SafeHtml {
   return html`<span class="badge badge--${status}">${STATUS_LABEL[status]}</span>`;
 }
 
@@ -380,7 +393,7 @@ function projectImage(project: Project, lone = false): SafeHtml {
   />`;
 }
 
-function stackChips(project: Project, opts: RenderOptions): SafeHtml | '' {
+export function stackChips(project: Project, opts: RenderOptions): SafeHtml | '' {
   return maybe(
     project.stack,
     opts,
@@ -462,22 +475,26 @@ export function renderProjectCard(
  * landscape shot spans two columns and a phone shot runs down the side (styles/components.css).
  * Each opens in the project's screenshot viewer (features/viewer.ts), which stays on the page.
  */
-function projectGallery(project: Project): SafeHtml | '' {
+export function projectGallery(
+  project: Project,
+  layout: 'dialog' | 'page' = 'dialog',
+): SafeHtml | '' {
   const shots = project.gallery ?? [];
   if (shots.length === 0) return '';
   const viewerId = `project-${project.id}-viewer`;
   let wide = 0;
-  return html`<section class="dialog__section">
-    <h4>Screens</h4>
-    <ul class="shots" role="list" data-shots="${viewerId}">
+  const list = html`<ul class="shots" role="list" data-shots="${viewerId}">
       ${shots.map((shot, index) => {
         const tall = shot.height > shot.width;
         const lead = !tall && wide++ === 0;
+        // Rendered widths: the dialog is at most 44rem wide, the case-study page 60rem.
+        const scale = layout === 'page' ? 1.45 : 1;
+        const px = (n: number) => `${Math.round(n * scale)}px`;
         const sizes = tall
-          ? '(min-width: 640px) 170px, 70vw'
+          ? `(min-width: 640px) ${px(200)}, 70vw`
           : lead
-            ? '(min-width: 640px) 440px, 88vw'
-            : '(min-width: 640px) 215px, 88vw';
+            ? `(min-width: 640px) ${px(420)}, 88vw`
+            : `(min-width: 640px) ${px(200)}, 88vw`;
         return html`<li class="shot${tall ? ' shot--tall' : lead ? ' shot--lead' : ''}">
           <figure>
             <button
@@ -503,15 +520,20 @@ function projectGallery(project: Project): SafeHtml | '' {
           </figure>
         </li>`;
       })}
-    </ul>
-  </section>`;
+    </ul>`;
+  return layout === 'page'
+    ? list
+    : html`<section class="dialog__section">
+        <h4>Screens</h4>
+        ${list}
+      </section>`;
 }
 
 /**
- * A full-screen viewer for a project's screenshots, nested in its case-study dialog so
- * Escape or Close returns to the case study. features/viewer.ts fills in the image.
+ * A full-screen viewer for a project's screenshots. In the case-study dialog it is nested
+ * in the dialog, so Escape or Close returns there. features/viewer.ts fills in the image.
  */
-function projectViewer(project: Project): SafeHtml | '' {
+export function projectViewer(project: Project): SafeHtml | '' {
   const count = project.gallery?.length ?? 0;
   if (count === 0) return '';
   const id = `project-${project.id}-viewer`;
@@ -612,9 +634,18 @@ export function renderProjectDialog(project: Project, opts: RenderOptions): Safe
         </div>
 
         ${
-          project.link
+          project.link || project.caseStudy
             ? html`<div class="dialog__foot">
-                <a
+                ${
+                  project.caseStudy
+                    ? html`<a class="btn btn--primary" href="${caseStudyPath(project)}">
+                        Read the full case study ${icons.arrowRight}
+                      </a>`
+                    : ''
+                }
+                ${
+                  project.link
+                    ? html`<a
                   class="btn btn--secondary"
                   href="${project.link.href}"
                   ${linkAttrs(project.link.href)}
@@ -625,7 +656,9 @@ export function renderProjectDialog(project: Project, opts: RenderOptions): Safe
                       ? html`<span class="sr-only">(opens in a new tab)</span>`
                       : ''
                   }
-                </a>
+                </a>`
+                    : ''
+                }
               </div>`
             : ''
         }
@@ -640,9 +673,18 @@ export function renderWork(p: Profile, opts: RenderOptions): SafeHtml {
     <section class="section" id="work" aria-labelledby="work-title" tabindex="-1">
       <div class="circuit-field" aria-hidden="true"></div>
       <div class="container">
-        <header class="section__head reveal">
+        <header class="section__head work__head reveal">
+          <p class="eyebrow">Work</p>
           <h2 class="section__title" id="work-title">${p.work.heading}</h2>
           <p class="section__intro">${p.work.intro}</p>
+          <ol class="span" role="list" aria-label="End to end">
+            ${p.work.span.map(
+              (layer, i) =>
+                html`<li class="span__layer" style="--i: ${i}">
+                  <span class="span__pad" aria-hidden="true"></span>${layer}
+                </li>`,
+            )}
+          </ol>
         </header>
         <ul class="project-grid" role="list">
           ${p.work.projects.map((project, i) =>
@@ -895,14 +937,14 @@ export function renderContact(p: Profile): SafeHtml {
 
 // ─── Footer ────────────────────────────────────────────────────────────────
 
-export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
+export function renderFooter(p: Profile, opts: RenderOptions, home = ''): SafeHtml {
   const { person } = p;
   return html`
     <footer class="site-footer">
       <div class="circuit-field" aria-hidden="true"></div>
       <div class="container site-footer__closing">
         <p class="site-footer__statement">Have something worth building?</p>
-        <a class="btn btn--primary" href="#contact" data-magnetic>
+        <a class="btn btn--primary" href="${home}#contact" data-magnetic>
           Start a conversation ${icons.arrowRight}
         </a>
       </div>

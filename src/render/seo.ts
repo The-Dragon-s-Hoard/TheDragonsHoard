@@ -1,5 +1,5 @@
 import { html, raw, type SafeHtml } from '../lib/html.ts';
-import type { Profile } from '../content/types.ts';
+import type { Profile, Project } from '../content/types.ts';
 
 export function canonicalUrl(p: Profile): string {
   return `${p.site.url}/`;
@@ -84,21 +84,85 @@ export function renderHead(p: Profile): SafeHtml {
   `;
 }
 
+/** Canonical URL of a project's case-study page. */
+export function caseStudyUrl(p: Profile, project: Project): string {
+  return absoluteUrl(p, `/work/${project.id}/`);
+}
+
+/** schema.org breadcrumbs for a case-study page: Home › Work › the project. */
+export function caseStudyJsonLd(p: Profile, project: Project): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl(p) },
+      { '@type': 'ListItem', position: 2, name: 'Work', item: `${canonicalUrl(p)}#work` },
+      { '@type': 'ListItem', position: 3, name: project.title, item: caseStudyUrl(p, project) },
+    ],
+  };
+}
+
+export function renderCaseStudyHead(p: Profile, project: Project): SafeHtml {
+  const { site } = p;
+  const url = caseStudyUrl(p, project);
+  const title = `${project.title} case study · ${p.person.name}`;
+  const description = project.caseStudy?.description ?? project.summary;
+  const shot = project.image;
+  // The project's own screenshot makes the link preview; the site image is the fallback.
+  const image = shot ? absoluteUrl(p, shot.srcset[1280] ?? shot.src) : absoluteUrl(p, site.ogImage);
+  const imageAlt = shot ? shot.alt : site.ogImageAlt;
+  return html`
+    <title>${title}</title>
+    <meta name="description" content="${description}" />
+    <meta name="author" content="${p.person.name}" />
+    <link rel="canonical" href="${url}" />
+    <meta name="theme-color" content="#0a0e0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f6f2" media="(prefers-color-scheme: light)" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="${p.person.name}" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:locale" content="${site.locale}" />
+    <meta property="og:image" content="${image}" />
+    <meta property="og:image:alt" content="${imageAlt}" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <meta name="twitter:image" content="${image}" />
+    <meta name="twitter:image:alt" content="${imageAlt}" />
+
+    <script type="application/ld+json">
+      ${raw(safeJson(caseStudyJsonLd(p, project)))}
+    </script>
+  `;
+}
+
 export function renderRobots(p: Profile): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${absoluteUrl(p, '/sitemap.xml')}\n`;
 }
 
 export function renderSitemap(p: Profile, lastmod: Date): string {
   const date = lastmod.toISOString().slice(0, 10);
+  const pages = [
+    { loc: canonicalUrl(p), priority: '1.0' },
+    ...p.work.projects
+      .filter((project) => project.caseStudy)
+      .map((project) => ({ loc: caseStudyUrl(p, project), priority: '0.8' })),
+  ];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    '  <url>',
-    `    <loc>${canonicalUrl(p)}</loc>`,
-    `    <lastmod>${date}</lastmod>`,
-    '    <changefreq>monthly</changefreq>',
-    '    <priority>1.0</priority>',
-    '  </url>',
+    ...pages.flatMap(({ loc, priority }) => [
+      '  <url>',
+      `    <loc>${loc}</loc>`,
+      `    <lastmod>${date}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      `    <priority>${priority}</priority>`,
+      '  </url>',
+    ]),
     '</urlset>',
     '',
   ].join('\n');

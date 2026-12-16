@@ -2,11 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { profile } from '../content/profile.ts';
 import { todo, type Profile } from '../content/types.ts';
+import { caseStudyProjects, renderCaseStudyBody } from './case-study.ts';
 import { renderBody, renderProjectCard, srcsetOf } from './sections.ts';
 import {
   absoluteUrl,
   basePath,
   personJsonLd,
+  renderCaseStudyHead,
   renderHead,
   renderRobots,
   renderSitemap,
@@ -205,6 +207,98 @@ describe('case-study screenshots', () => {
       'Close screenshot',
     );
     expect(viewer?.querySelectorAll('[data-viewer-step]')).toHaveLength(2);
+  });
+});
+
+describe('work section head', () => {
+  const doc = parse(renderBody(profile, prod).value);
+  const head = doc.querySelector('#work .work__head');
+
+  it('has the circuit eyebrow every other section has', () => {
+    expect(head?.querySelector('.eyebrow')?.textContent).toBe('Work');
+  });
+
+  it('draws "end to end" as one ordered trace of layers, with decorative pads', () => {
+    const layers = [...(head?.querySelectorAll('ol.span > li') ?? [])];
+    expect(layers.map((li) => li.textContent?.trim())).toEqual(profile.work.span);
+    expect(head?.querySelector('ol.span')?.getAttribute('aria-label')).toBe('End to end');
+    expect(layers.every((li) => li.querySelector('.span__pad')?.getAttribute('aria-hidden'))).toBe(
+      true,
+    );
+  });
+});
+
+describe('case-study page', () => {
+  const project = profile.work.projects.find((p) => p.id === 'veldrune');
+  if (!project?.caseStudy) throw new Error('Veldrune needs a case study');
+  const doc = parse(renderCaseStudyBody(profile, project, prod).value);
+  const head = parse(renderCaseStudyHead(profile, project).value);
+
+  it('is listed, and the home page links to it', () => {
+    expect(caseStudyProjects(profile).map((p) => p.id)).toEqual(['veldrune']);
+    const home = parse(renderBody(profile, prod).value);
+    expect(home.querySelector('#project-veldrune a[href="/work/veldrune/"]')).not.toBeNull();
+  });
+
+  it('has one h1 naming the project, breadcrumbs, and no loader', () => {
+    expect([...doc.querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual(['Veldrune']);
+    const crumbs = doc.querySelector('nav[aria-label="Breadcrumb"]');
+    expect([...(crumbs?.querySelectorAll('a') ?? [])].map((a) => a.getAttribute('href'))).toEqual([
+      '/',
+      '/#work',
+    ]);
+    expect(crumbs?.querySelector('[aria-current="page"]')?.textContent).toBe('Veldrune');
+    expect(doc.querySelector('[data-loader]')).toBeNull();
+  });
+
+  it('points header and footer links back at the home page', () => {
+    const nav = [...doc.querySelectorAll('.site-nav__link')].map((a) => a.getAttribute('href'));
+    expect(nav).toEqual(['/#work', '/#capabilities', '/#approach', '/#contact']);
+    expect(doc.querySelector('.brand')?.getAttribute('href')).toBe('/');
+    expect(doc.querySelector('.status')?.getAttribute('href')).toBe('/#contact');
+    expect(doc.querySelector('.site-footer .btn')?.getAttribute('href')).toBe('/#contact');
+    // Same-page anchors still work: #top is the page's hero, #main its content.
+    expect(doc.getElementById('top')).not.toBeNull();
+    expect(doc.getElementById('main')).not.toBeNull();
+  });
+
+  it('shows the figures with screen-reader text, the story, and the screens', () => {
+    const figures = project.caseStudy?.figures ?? [];
+    const items = [...doc.querySelectorAll('.cs-figures .cred__item')];
+    expect(items).toHaveLength(figures.length);
+    items.forEach((item, i) => {
+      const f = figures[i];
+      expect(item.querySelector('.sr-only')?.textContent).toBe(
+        f?.atLeast ? `${f.value}+` : String(f?.value),
+      );
+    });
+    expect([...doc.querySelectorAll('.cs-part h2')].map((h) => h.textContent)).toEqual([
+      'Problem',
+      'Approach',
+      'Outcome',
+    ]);
+    expect(doc.querySelectorAll('#screens .shot')).toHaveLength(project.gallery?.length ?? 0);
+    expect(doc.getElementById('project-veldrune-viewer')?.tagName).toBe('DIALOG');
+  });
+
+  it('has its own title, canonical URL, description and breadcrumbs data', () => {
+    expect(head.querySelector('title')?.textContent).toContain('Veldrune');
+    expect(head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${profile.site.url}/work/veldrune/`,
+    );
+    expect(head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
+      project.caseStudy?.description,
+    );
+    const ld = JSON.parse(
+      head.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}',
+    ) as Record<string, unknown>;
+    expect(ld['@type']).toBe('BreadcrumbList');
+  });
+
+  it('is in the sitemap', () => {
+    expect(renderSitemap(profile, new Date('2026-12-16'))).toContain(
+      `<loc>${profile.site.url}/work/veldrune/</loc>`,
+    );
   });
 });
 

@@ -48,6 +48,13 @@ export interface GalleryImage extends ResponsiveImage {
   caption: string;
 }
 
+export interface CaseStudy {
+  /** Meta description for the page (search results and link previews), at most 170 characters. */
+  description: string;
+  /** Figures shown in a strip near the top of the page. Lower bounds should set atLeast. */
+  figures: Stat[];
+}
+
 export interface Project {
   /** Stable, URL-safe id. Used for the detail dialog id. */
   id: string;
@@ -59,8 +66,10 @@ export interface Project {
   /** Optional public link (live site, repo, or write-up). */
   link?: { href: string; label: string };
   image?: ProjectImage;
-  /** Extra screenshots shown in the case-study dialog. */
+  /** Screenshots, shown in the case-study dialog and on the case-study page. */
   gallery?: GalleryImage[];
+  /** Give the project its own case-study page at /work/<id>/. */
+  caseStudy?: CaseStudy;
   problem: Maybe<string>;
   approach: Maybe<string>;
   outcome: Maybe<string>;
@@ -158,7 +167,13 @@ export interface Profile {
   };
   /** Used for JSON-LD `knowsAbout`. */
   focusAreas: string[];
-  work: { heading: string; intro: string; projects: Project[] };
+  work: {
+    heading: string;
+    intro: string;
+    /** The layers of a build, in order, drawn as one trace under the intro: "end to end". */
+    span: string[];
+    projects: Project[];
+  };
   capabilities: { heading: string; intro: string; items: Capability[] };
   approach: { heading: string; intro: string; steps: ApproachStep[] };
   contact: {

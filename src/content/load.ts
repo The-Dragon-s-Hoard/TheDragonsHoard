@@ -1,4 +1,4 @@
-import { isTodo, type Profile, type ResponsiveImage } from './types.ts';
+import { isTodo, type Profile, type ResponsiveImage, type Stat } from './types.ts';
 
 export interface TodoEntry {
   /** Dotted path into the profile, e.g. `work.projects[1].role`. */
@@ -64,6 +64,15 @@ function validateImage(img: ResponsiveImage, at: string): string[] {
   return problems;
 }
 
+function validateStat(stat: Stat, at: string): string[] {
+  const problems: string[] = [];
+  if (!Number.isInteger(stat.value) || stat.value < 0) {
+    problems.push(`${at}.value must be a non-negative whole number`);
+  }
+  if (!/^[a-z][a-zA-Z0-9]*$/.test(stat.key)) problems.push(`${at}.key must be a plain identifier`);
+  return problems;
+}
+
 /** Return a list of human-readable problems; empty means valid. */
 export function validateProfile(p: Profile): string[] {
   const problems: string[] = [];
@@ -94,12 +103,7 @@ export function validateProfile(p: Profile): string[] {
   }
 
   p.credibility.stats.forEach((stat, i) => {
-    if (!Number.isInteger(stat.value) || stat.value < 0) {
-      problems.push(`credibility.stats[${i}].value must be a non-negative whole number`);
-    }
-    if (!/^[a-z][a-zA-Z0-9]*$/.test(stat.key)) {
-      problems.push(`credibility.stats[${i}].key must be a plain identifier`);
-    }
+    problems.push(...validateStat(stat, `credibility.stats[${i}]`));
   });
   const shipped = p.credibility.shippedProjects;
   if (shipped !== undefined && !isTodo(shipped) && (!Number.isInteger(shipped) || shipped < 0)) {
@@ -127,7 +131,21 @@ export function validateProfile(p: Profile): string[] {
       problems.push(...validateImage(shot, `${at}.gallery[${j}]`));
       required(shot.caption, `${at}.gallery[${j}].caption`);
     });
+    if (project.caseStudy) {
+      const cs = project.caseStudy;
+      required(cs.description, `${at}.caseStudy.description`);
+      if (cs.description.length > 170) {
+        problems.push(`${at}.caseStudy.description should be 170 characters or fewer`);
+      }
+      cs.figures.forEach((stat, j) => {
+        problems.push(...validateStat(stat, `${at}.caseStudy.figures[${j}]`));
+      });
+    }
   });
+
+  if (p.work.span.length < 2 || p.work.span.length > 6) {
+    problems.push('work.span should have 2 to 6 layers');
+  }
 
   const pillars = p.capabilities.items.length;
   if (pillars < 3 || pillars > 5) problems.push('capabilities.items should have 3 to 5 entries');

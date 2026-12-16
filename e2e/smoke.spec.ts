@@ -223,3 +223,51 @@ test('perched dragons are decorative and never block clicks', async ({ page }) =
   await expect(perch).toHaveAttribute('aria-hidden', 'true');
   expect(await perch.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
 });
+
+test.describe('case-study page', () => {
+  test('is reachable from the case study and leads back home', async ({ page }) => {
+    await page.locator('.card__open').first().click();
+    await page
+      .locator('#project-veldrune')
+      .getByRole('link', { name: /full case study/ })
+      .click();
+    await expect(page).toHaveURL(/\/work\/veldrune\/$/);
+    await expect(page.locator('h1')).toHaveText('Veldrune');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      /\/work\/veldrune\/$/,
+    );
+    // No loader on this page, and no horizontal scroll.
+    await expect(page.locator('[data-loader]')).toHaveCount(0);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Work' })
+      .click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expect(page.locator('#work-title')).toBeInViewport();
+  });
+
+  test('screenshot viewer closes with Escape and with Back, staying on the page', async ({
+    page,
+  }) => {
+    await page.goto('./work/veldrune/');
+    const viewer = page.locator('#project-veldrune-viewer');
+    const shots = page.locator('#screens .shot__frame');
+    await shots.first().click();
+    await expect(viewer).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(viewer.locator('[data-viewer-index]')).toHaveText('2');
+    await page.keyboard.press('Escape');
+    await expect(viewer).toBeHidden();
+    await expect(shots.nth(1)).toBeFocused();
+    await shots.nth(2).click();
+    await expect(viewer).toBeVisible();
+    await page.goBack();
+    await expect(viewer).toBeHidden();
+    await expect(page).toHaveURL(/\/work\/veldrune\/$/);
+  });
+});

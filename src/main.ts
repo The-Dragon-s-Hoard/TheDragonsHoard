@@ -9,6 +9,7 @@ import './styles/coin.css';
 import './styles/loader.css';
 import './styles/to-top.css';
 import './styles/elevation.css';
+import './styles/case-study.css';
 import './styles/circuit.css';
 
 import { initLoader } from './features/loader.ts';

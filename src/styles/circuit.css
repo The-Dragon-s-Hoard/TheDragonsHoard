@@ -993,3 +993,168 @@ ul.site-footer__links {
     opacity: 0.6;
   }
 }
+
+/* ── Work: "end to end" as one trace through each layer of a build ──
+   A trace runs through a pad per layer, from the schema to CI. As the heading reveals,
+   the trace draws across and the pads light one after another. On phones the layers
+   stack and the trace runs down their left side. */
+
+ol.span {
+  --pad: 11px;
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-left: calc(var(--pad) + var(--space-3));
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+ol.span::before {
+  content: '';
+  position: absolute;
+  top: calc(0.75em - 0.5px);
+  bottom: calc(0.75em - 0.5px);
+  left: calc(var(--pad) / 2 - 0.5px);
+  width: 1px;
+  background: linear-gradient(var(--color-accent), var(--color-border-strong));
+  transform-origin: 50% 0;
+  transition: scale 1s var(--ease-out) 0.2s;
+}
+
+.span__layer {
+  position: relative;
+  line-height: 1.5;
+}
+
+.span__pad {
+  position: absolute;
+  top: calc(0.75em - var(--pad) / 2);
+  left: calc(-1 * (var(--pad) + var(--space-3)));
+  width: var(--pad);
+  height: var(--pad);
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-bg);
+  box-shadow: 0 0 0 3px var(--color-bg);
+  transition:
+    background-color 0.3s var(--ease-out) calc(0.35s + var(--i) * 0.16s),
+    box-shadow 0.3s var(--ease-out) calc(0.35s + var(--i) * 0.16s);
+}
+
+.reveal.is-revealed .span__pad,
+.no-motion .span__pad,
+html:not(.js) .span__pad {
+  background: var(--color-accent);
+  box-shadow:
+    0 0 0 3px var(--color-bg),
+    0 0 10px light-dark(rgb(30 122 50 / 0.35), rgb(111 224 122 / 0.55));
+}
+
+.js:not(.no-motion) .reveal:not(.is-revealed) ol.span::before {
+  scale: 1 0;
+}
+
+@media (min-width: 640px) {
+  ol.span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-6);
+    padding-left: 0;
+    padding-top: calc(var(--pad) + var(--space-3));
+  }
+
+  ol.span::before {
+    top: calc(var(--pad) / 2 - 0.5px);
+    bottom: auto;
+    left: calc(var(--pad) / 2);
+    right: 0;
+    width: auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--color-accent),
+      var(--color-border-strong) 85%,
+      transparent
+    );
+    transform-origin: 0 50%;
+  }
+
+  .js:not(.no-motion) .reveal:not(.is-revealed) ol.span::before {
+    scale: 0 1;
+  }
+
+  .span__pad {
+    top: calc(-1 * (var(--pad) + var(--space-3)));
+    left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ol.span::before,
+  .span__pad {
+    transition: none;
+  }
+}
+
+/* ── Section intros: an annotation on the board ──
+   Each intro hangs off a short trace: a ring pad level with its first line, and a lit
+   trace down its left edge that fades into the board. Both draw in as the heading reveals.
+   The trace sits where the Work section's "end to end" trace starts, so they line up. */
+
+.section__intro {
+  --pad: 11px;
+  position: relative;
+  max-width: 40rem;
+  padding-left: calc(var(--pad) + var(--space-4));
+  color: light-dark(var(--color-text-muted), rgb(232 240 233 / 0.78));
+}
+
+.section__intro::before,
+.section__intro::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+
+/* The trace: from the pad to just past the last line. */
+.section__intro::before {
+  top: calc(0.8lh);
+  bottom: 0.2em;
+  left: calc(var(--pad) / 2 - 0.5px);
+  width: 1px;
+  background: linear-gradient(var(--color-accent), transparent);
+  transform-origin: 50% 0;
+  transition: scale 0.9s var(--ease-out) 0.35s;
+}
+
+/* The pad, centred on the first line. */
+.section__intro::after {
+  top: calc(0.5lh - var(--pad) / 2);
+  width: var(--pad);
+  height: var(--pad);
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 10px light-dark(rgb(30 122 50 / 0.25), rgb(111 224 122 / 0.4));
+  transition:
+    scale 0.4s var(--ease-out) 0.25s,
+    opacity 0.4s var(--ease-out) 0.25s;
+}
+
+.js:not(.no-motion) .reveal:not(.is-revealed) .section__intro::before {
+  scale: 1 0;
+}
+
+.js:not(.no-motion) .reveal:not(.is-revealed) .section__intro::after {
+  scale: 0.4;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section__intro::before,
+  .section__intro::after {
+    transition: opacity 0.2s linear;
+  }
+}
