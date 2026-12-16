@@ -543,14 +543,14 @@ export function renderCapabilities(p: Profile): SafeHtml {
     >
       <div class="container grid">
         <header class="section__head section__head--side reveal">
-          <p class="eyebrow">01 — Capabilities</p>
+          <p class="eyebrow">Capabilities</p>
           <h2 class="section__title" id="capabilities-title">${p.capabilities.heading}</h2>
           <p class="section__intro">${p.capabilities.intro}</p>
         </header>
         <ul class="pillars" role="list">
           ${p.capabilities.items.map(
             (item, i) => html`
-              <li class="pillar reveal" data-spot>
+              <li class="pillar reveal" data-tilt data-spot>
                 <span class="pillar__index" aria-hidden="true">${pad2(i + 1)}</span>
                 <h3 class="pillar__title">${item.title}</h3>
                 <p>${item.body}</p>
@@ -568,7 +568,7 @@ export function renderApproach(p: Profile): SafeHtml {
     <section class="section" id="approach" aria-labelledby="approach-title" tabindex="-1">
       <div class="container">
         <header class="section__head reveal">
-          <p class="eyebrow">02 — Approach</p>
+          <p class="eyebrow">Approach</p>
           <h2 class="section__title" id="approach-title">${p.approach.heading}</h2>
           <p class="section__intro">${p.approach.intro}</p>
         </header>
@@ -601,7 +601,7 @@ export function renderContact(p: Profile): SafeHtml {
     >
       <div class="container grid">
         <div class="contact__intro reveal">
-          <p class="eyebrow">03 — Contact</p>
+          <p class="eyebrow">Contact</p>
           <h2 class="section__title" id="contact-title">${contact.heading}</h2>
           <p class="section__intro">${contact.intro}</p>
 

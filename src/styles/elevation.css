@@ -109,7 +109,7 @@
 
 .pillar:hover {
   border-color: var(--color-border-strong);
-  box-shadow: var(--depth-2);
+  box-shadow: var(--depth-3);
 }
 
 .contact-form {

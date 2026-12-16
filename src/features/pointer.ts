@@ -3,11 +3,13 @@ import { magneticOffset, tiltFromPointer } from '../lib/motion.ts';
 import { richPointer, SPRING_SNAPPY, SPRING_SOFT } from './env.ts';
 
 const TILT_MAX_DEG = 4;
+/** Each tilting element carries its own 3D stage, so it works in any layout. */
+const TILT_PERSPECTIVE = 1100;
 const MAGNET_MAX_PX = 6;
 
 /**
  * Tactile pointer effects, all spring-driven with Motion:
- *  - project cards tilt toward the pointer (max 4°) and lift slightly
+ *  - project and capability cards ([data-tilt]) tilt toward the pointer (max 4°) and lift
  *  - primary CTAs are magnetic (max 6px) and compress when pressed
  *  - the header medallion lifts on hover and presses in
  * Fine pointers only; fully static on touch and under reduced motion.
@@ -28,7 +30,11 @@ function initCards(): void {
         card.getBoundingClientRect(),
         TILT_MAX_DEG,
       );
-      animate(card, { rotateX, rotateY, y: -4 }, SPRING_SOFT);
+      animate(
+        card,
+        { rotateX, rotateY, y: -4, transformPerspective: TILT_PERSPECTIVE },
+        SPRING_SOFT,
+      );
     });
     card.addEventListener('pointerleave', () => {
       if (!richPointer()) return;

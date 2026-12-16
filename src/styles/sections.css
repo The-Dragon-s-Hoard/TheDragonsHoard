@@ -1084,11 +1084,6 @@ html:not(.js) .theme-toggle {
   font-size: var(--text-xs);
 }
 
-/* Project grid items give their card a 3D stage for the tilt. */
-.project-grid__item {
-  perspective: 1100px;
-}
-
 .card__art span {
   transition:
     transform var(--dur-slow) var(--ease-out),
