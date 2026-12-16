@@ -287,6 +287,51 @@ describe('dragons', () => {
     });
   });
 
+  it('renders the approach as a circuit pipeline with a dragon on every step', () => {
+    const pipeline = doc.querySelector('#approach [data-pipeline]');
+    expect(pipeline?.querySelector('.pipeline__bus')?.getAttribute('aria-hidden')).toBe('true');
+    const steps = [...(pipeline?.querySelectorAll('ol.steps > li.step') ?? [])];
+    expect(steps).toHaveLength(profile.approach.steps.length);
+    steps.forEach((step, i) => {
+      expect(step.querySelector('.step__node')?.getAttribute('aria-hidden')).toBe('true');
+      expect(step.querySelector('.step__card .emblem')?.getAttribute('aria-hidden')).toBe('true');
+      expect(step.querySelector('.step__card > .step__circuit')?.getAttribute('aria-hidden')).toBe(
+        'true',
+      );
+      expect(step.querySelector('.step__title')?.textContent).toBe(
+        profile.approach.steps[i]?.title,
+      );
+      // Outer corners on wide screens: odd steps sit left of the bus, even steps right.
+      const perch = step.querySelector('.step__card[data-perch] > svg.perch');
+      expect(perch?.getAttribute('aria-hidden')).toBe('true');
+      expect(perch?.classList.contains(i % 2 === 0 ? 'perch--left' : 'perch--right')).toBe(true);
+    });
+  });
+
+  it('lays capability cards out as a bento, each with a decorative circuit emblem', () => {
+    const cards = [...doc.querySelectorAll('#capabilities .pillar')];
+    expect(cards).toHaveLength(profile.capabilities.items.length);
+    // Wide and narrow alternate: 7 + 5, then 5 + 7.
+    expect(cards.map((c) => (c.classList.contains('pillar--wide') ? 'W' : 'N')).join('')).toBe(
+      'WNNW',
+    );
+    for (const card of cards) {
+      const svg = card.querySelector('.pillar__emblem svg.emblem');
+      expect(svg?.getAttribute('aria-hidden')).toBe('true');
+      expect(svg?.querySelectorAll('.em-pad').length).toBeGreaterThan(0);
+    }
+  });
+
+  it('runs the capability cards on a decorative circuit board', () => {
+    const board = doc.querySelector('#capabilities [data-board]');
+    expect(board?.querySelector(':scope > svg.board__bus')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    expect(board?.querySelectorAll(':scope > ul.pillars > li.pillar')).toHaveLength(
+      profile.capabilities.items.length,
+    );
+  });
+
   it('perches a decorative dragon on every capability card, alternating corners', () => {
     const pillars = [...doc.querySelectorAll('.pillar')];
     expect(pillars.length).toBe(profile.capabilities.items.length);
@@ -338,5 +383,37 @@ describe('site base path', () => {
     expect(absoluteUrl(sub, '/og-image.png')).toBe('https://example.github.io/Repo/og-image.png');
     expect(absoluteUrl(root, '/og-image.png')).toBe('https://example.com/og-image.png');
     expect(renderRobots(sub)).toContain('Sitemap: https://example.github.io/Repo/sitemap.xml');
+  });
+});
+
+describe('circuit theme', () => {
+  const doc = parse(renderBody(profile, prod).value);
+
+  it('puts a decorative circuit field behind every section and the footer', () => {
+    for (const host of doc.querySelectorAll('section.section, footer.site-footer')) {
+      const field = host.querySelector(':scope > .circuit-field');
+      expect(field?.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('adds a hidden nav rail and a progress spark', () => {
+    expect(doc.querySelector('.site-nav > .site-nav__rail')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    expect(doc.querySelector('.scroll-progress .scroll-progress__spark')).not.toBeNull();
+    // The rail sits outside the list, which keeps only <li> children.
+    for (const child of doc.querySelectorAll('#primary-menu > *')) {
+      expect(child.tagName).toBe('LI');
+    }
+  });
+
+  it('gives project cards and the email card a hidden current ring', () => {
+    const hosts = doc.querySelectorAll('.card.current-host, .email-card.current-host');
+    expect(hosts.length).toBe(doc.querySelectorAll('article.card').length + 1);
+    for (const host of hosts) {
+      expect(host.querySelector(':scope > .current-ring')?.getAttribute('aria-hidden')).toBe(
+        'true',
+      );
+    }
   });
 });

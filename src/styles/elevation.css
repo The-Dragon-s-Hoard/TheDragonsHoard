@@ -344,21 +344,6 @@
   }
 }
 
-/* ── Approach steps ─────────────────────────────────── */
-
-.step {
-  position: relative;
-  transition: background-color var(--dur-base) var(--ease-out);
-}
-
-.step__title {
-  transition: color var(--dur-base) var(--ease-out);
-}
-
-.step:hover .step__title {
-  color: var(--color-accent);
-}
-
 /* ── Footer closing statement ───────────────────────── */
 
 .site-footer__closing {
@@ -396,9 +381,7 @@
   }
 
   [data-spot]::before,
-  [data-spot]::after,
-  .step,
-  .step__title {
+  [data-spot]::after {
     transition: none;
   }
 }

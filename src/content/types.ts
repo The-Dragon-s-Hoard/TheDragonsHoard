@@ -58,14 +58,30 @@ export interface Project {
   outcome: Maybe<string>;
 }
 
+/** Circuit emblem drawn on a capability or approach card (src/render/emblems.ts). */
+export type Emblem =
+  | 'compass'
+  | 'layers'
+  | 'database'
+  | 'gauge'
+  | 'magnifier'
+  | 'blueprint'
+  | 'brackets'
+  | 'shield'
+  | 'plane';
+
 export interface Capability {
   title: string;
   body: string;
+  /** Decorative; cards without one take the next in a fixed order. */
+  emblem?: Emblem;
 }
 
 export interface ApproachStep {
   title: string;
   body: string;
+  /** Decorative; steps without one take the next in a fixed order. */
+  emblem?: Emblem;
 }
 
 export interface Profile {

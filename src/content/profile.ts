@@ -151,6 +151,7 @@ export const profile: Profile = {
     items: [
       {
         title: 'Product engineering',
+        emblem: 'compass',
         body:
           'I start from the job the software has to do, not the feature list. Before writing code I ' +
           'want to know who uses it, what they do today instead, and what “working” means in one ' +
@@ -158,6 +159,7 @@ export const profile: Profile = {
       },
       {
         title: 'Frontend architecture',
+        emblem: 'layers',
         body:
           'I keep UI code deliberately boring: typed data at the edges, small pieces with one job, ' +
           'and state that lives in one obvious place. Interfaces are built mobile-first and checked ' +
@@ -165,6 +167,7 @@ export const profile: Profile = {
       },
       {
         title: 'API and data design',
+        emblem: 'database',
         body:
           'A data model that does not match reality causes bugs no amount of UI work can fix. I ' +
           'design the schema and API contracts first, name things after the domain, and validate ' +
@@ -172,6 +175,7 @@ export const profile: Profile = {
       },
       {
         title: 'Performance and accessibility',
+        emblem: 'gauge',
         body:
           'I treat both as requirements, not polish. Semantic HTML, keyboard support, and readable ' +
           'contrast go in with the first commit; page weight and load time get measured before ' +
@@ -186,30 +190,35 @@ export const profile: Profile = {
     steps: [
       {
         title: 'Discover',
+        emblem: 'magnifier',
         body:
           'I ask what problem we are solving and how we will know it is solved. You get a written ' +
           'summary of scope, risks, and open questions before build work starts.',
       },
       {
         title: 'Design',
+        emblem: 'blueprint',
         body:
           'I sketch the data model, the main flows, and the parts most likely to change. Decisions ' +
           'are written down with their reasons, so nobody has to reverse-engineer them later.',
       },
       {
         title: 'Build',
+        emblem: 'brackets',
         body:
           'I work in small, reviewable increments you can see. Something runs early and gets more ' +
           'complete over time, instead of arriving all at once at the end.',
       },
       {
         title: 'Verify',
+        emblem: 'shield',
         body:
           'Type checks, linting, and automated tests run on every change. I test on real screen ' +
           'sizes and with a keyboard, and fix what I find before calling it done.',
       },
       {
         title: 'Ship',
+        emblem: 'plane',
         body:
           'I deploy with a repeatable process, hand over documentation you can actually use, and ' +
           'stay reachable for the issues that only show up in production.',

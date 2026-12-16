@@ -74,7 +74,9 @@ function initPerches(perches: SVGSVGElement[]): void {
 
 function look(perch: SVGSVGElement, x: number, y: number): void {
   const box = perch.getBoundingClientRect();
-  const mirrored = perch.classList.contains('perch--left');
+  // Read the rendered mirroring, not the class: small screens move some left perches right.
+  const transform = getComputedStyle(perch).transform;
+  const mirrored = transform !== 'none' && new DOMMatrixReadOnly(transform).a < 0;
   const pivotX = box.left + box.width * (mirrored ? 1 - PIVOT_X : PIVOT_X);
   const pivotY = box.top + box.height * PIVOT_Y;
   const dx = x - pivotX;

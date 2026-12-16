@@ -3,7 +3,8 @@ import { finePointer } from './env.ts';
 /**
  * Pointer-following light. Writes the pointer position into --mx / --my on:
  *  - [data-spot] surfaces (spotlight wash + lit rim, see styles/elevation.css)
- *  - the hero's circuit backdrop, which is revealed in a pool around the pointer.
+ *  - circuit backdrops (the hero's, and each section's .circuit-field), revealed in a pool
+ *    around the pointer.
  * Mouse and trackpad only; touch keeps the resting positions set in CSS. The light only
  * tracks the pointer, so it is not motion in the reduced-motion sense and stays on.
  */
@@ -22,22 +23,25 @@ export function initSpotlight(): void {
     );
   }
 
-  const hero = document.querySelector<HTMLElement>('.hero');
-  const circuit = hero?.querySelector<HTMLElement>('.hero__circuit');
-  if (!hero || !circuit) return;
-  let frame = 0;
-  hero.addEventListener(
-    'pointermove',
-    (event) => {
-      if (event.pointerType !== 'mouse' || frame) return;
-      const { clientX, clientY } = event;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const box = hero.getBoundingClientRect();
-        circuit.style.setProperty('--mx', `${Math.round(clientX - box.left)}px`);
-        circuit.style.setProperty('--my', `${Math.round(clientY - box.top)}px`);
-      });
-    },
-    { passive: true },
-  );
+  // Circuit backdrops (the hero's, and the faint field behind each section and the
+  // footer) are lit in a pool that follows the pointer across their host.
+  for (const field of document.querySelectorAll<HTMLElement>('.hero__circuit, .circuit-field')) {
+    const host = field.parentElement;
+    if (!host) continue;
+    let frame = 0;
+    host.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse' || frame) return;
+        const { clientX, clientY } = event;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const box = host.getBoundingClientRect();
+          field.style.setProperty('--mx', `${Math.round(clientX - box.left)}px`);
+          field.style.setProperty('--my', `${Math.round(clientY - box.top)}px`);
+        });
+      },
+      { passive: true },
+    );
+  }
 }

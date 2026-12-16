@@ -18,6 +18,8 @@ export function initReveal(): void {
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
     batch = [];
+    // Lets CSS start effects that belong to the reveal (e.g. capability emblems drawing in).
+    for (const el of els) el.classList.add('is-revealed');
     if (reducedMotion()) {
       animate(els, { opacity: [0, 1] }, { duration: 0.2, ease: 'linear' });
       return;

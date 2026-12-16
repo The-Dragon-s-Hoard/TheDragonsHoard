@@ -4,6 +4,9 @@
  */
 import { initDragons } from './dragons.ts';
 import { initHero } from './hero.ts';
+import { initBoard } from './board.ts';
+import { initCircuit } from './circuit.ts';
+import { initPipeline } from './pipeline.ts';
 import { initPointerEffects } from './pointer.ts';
 import { initScrollProgress } from './progress.ts';
 import { initReveal } from './reveal.ts';
@@ -15,5 +18,8 @@ export function initMotion(): void {
   initPointerEffects();
   initHero();
   initDragons();
+  initPipeline();
+  initBoard();
+  initCircuit();
   initToTop();
 }

@@ -7,6 +7,7 @@ import {
   type ResponsiveImage,
 } from '../content/types.ts';
 import { perchedDragon } from './dragons.ts';
+import { EMBLEM_ORDER, emblem, STEP_EMBLEM_ORDER } from './emblems.ts';
 import { icons } from './icons.ts';
 import { maybe, present, type RenderOptions } from './options.ts';
 
@@ -68,7 +69,8 @@ export function renderHeader(p: Profile): SafeHtml {
   const a = p.availability;
   return html`
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__bar"></span></div>
+    <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__bar"></span
+      ><span class="scroll-progress__spark"></span></div>
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="#top" aria-label="${p.person.name}, back to top">
@@ -103,6 +105,9 @@ export function renderHeader(p: Profile): SafeHtml {
                 html`<li><a class="site-nav__link" href="#${item.id}">${item.label}</a></li>`,
             )}
           </ul>
+          <span class="site-nav__rail" aria-hidden="true"
+            ><span class="site-nav__trace"></span><span class="site-nav__node"></span
+          ></span>
         </nav>
 
         <a class="status ${a.open ? 'status--open' : 'status--closed'}" href="#contact">
@@ -381,7 +386,14 @@ export function renderProjectCard(
   const dialogId = `project-${project.id}`;
   return html`
     <li class="project-grid__item reveal">
-      <article class="card" data-tilt data-perch data-spot aria-labelledby="${dialogId}-card-title">
+      <article
+        class="card current-host"
+        data-tilt
+        data-perch
+        data-spot
+        aria-labelledby="${dialogId}-card-title"
+      >
+        <span class="current-ring" aria-hidden="true"></span>
         ${perchedDragon(index % 2 === 0 ? 'left' : 'right', project.id)} ${projectImage(project, lone)}
         <div class="card__body">
           <div class="card__meta">
@@ -519,6 +531,7 @@ export function renderProjectDialog(project: Project, opts: RenderOptions): Safe
 export function renderWork(p: Profile, opts: RenderOptions): SafeHtml {
   return html`
     <section class="section" id="work" aria-labelledby="work-title" tabindex="-1">
+      <div class="circuit-field" aria-hidden="true"></div>
       <div class="container">
         <header class="section__head reveal">
           <h2 class="section__title" id="work-title">${p.work.heading}</h2>
@@ -537,7 +550,21 @@ export function renderWork(p: Profile, opts: RenderOptions): SafeHtml {
 
 // ─── Capabilities & approach ───────────────────────────────────────────────
 
+/**
+ * Capabilities as a circuit bento: on wide screens the cards alternate wide and narrow
+ * (7 + 5, then 5 + 7 columns) so the grid reads as one composition. Each card carries a
+ * circuit emblem that draws itself in when revealed, a faint board texture in one corner,
+ * and a perched dragon, as the project card does. A bus trace runs through the gaps between
+ * the cards (features/board.ts draws it) and, as on the Approach pipeline, a current runs
+ * along it on scroll and powers each card as it arrives.
+ */
 export function renderCapabilities(p: Profile): SafeHtml {
+  const items = p.capabilities.items;
+  // Wide cards: first and last of each group of four, and a lone last card spans the row.
+  const shape = (i: number) => {
+    if (i === items.length - 1 && i % 2 === 0) return 'pillar--full';
+    return i % 4 === 0 || i % 4 === 3 ? 'pillar--wide' : 'pillar--narrow';
+  };
   return html`
     <section
       class="section section--alt"
@@ -545,47 +572,86 @@ export function renderCapabilities(p: Profile): SafeHtml {
       aria-labelledby="capabilities-title"
       tabindex="-1"
     >
+      <div class="circuit-field" aria-hidden="true"></div>
       <div class="container grid">
-        <header class="section__head section__head--side reveal">
+        <header class="section__head section__head--split reveal">
           <p class="eyebrow">Capabilities</p>
           <h2 class="section__title" id="capabilities-title">${p.capabilities.heading}</h2>
           <p class="section__intro">${p.capabilities.intro}</p>
         </header>
-        <ul class="pillars" role="list">
-          ${p.capabilities.items.map(
+        <div class="board" data-board>
+          <svg class="board__bus" aria-hidden="true" focusable="false"></svg>
+          <ul class="pillars" role="list">
+          ${items.map(
             (item, i) => html`
-              <li class="pillar reveal" data-tilt data-perch data-spot>
+              <li class="pillar ${shape(i)} emblem-host reveal" data-tilt data-perch data-spot>
+                <span class="pillar__circuit" aria-hidden="true"></span>
                 ${perchedDragon(i % 2 === 0 ? 'left' : 'right', `pillar-${i + 1}`)}
+                <span class="pillar__emblem">
+                  ${emblem(item.emblem ?? EMBLEM_ORDER[i % EMBLEM_ORDER.length] ?? 'compass')}
+                </span>
                 <h3 class="pillar__title">${item.title}</h3>
-                <p>${item.body}</p>
+                <p class="pillar__body">${item.body}</p>
               </li>
             `,
           )}
-        </ul>
+          </ul>
+        </div>
       </div>
     </section>
   `;
 }
 
+/**
+ * Approach as a circuit pipeline: a bus trace runs down the section and each step is a
+ * card branching off it (alternating sides on wide screens). features/pipeline.ts sends a
+ * current down the bus as the section scrolls past and lights each step as it arrives.
+ * Without JS every step is lit. A dragon perches on every card, on its outer corner, away
+ * from the bus.
+ */
 export function renderApproach(p: Profile): SafeHtml {
+  const steps = p.approach.steps;
   return html`
     <section class="section" id="approach" aria-labelledby="approach-title" tabindex="-1">
+      <div class="circuit-field" aria-hidden="true"></div>
       <div class="container">
         <header class="section__head reveal">
           <p class="eyebrow">Approach</p>
           <h2 class="section__title" id="approach-title">${p.approach.heading}</h2>
           <p class="section__intro">${p.approach.intro}</p>
         </header>
-        <ol class="steps" role="list">
-          ${p.approach.steps.map(
-            (step) => html`
-              <li class="step reveal">
-                <h3 class="step__title">${step.title}</h3>
-                <p>${step.body}</p>
-              </li>
-            `,
-          )}
-        </ol>
+        <div class="pipeline" data-pipeline>
+          <span class="pipeline__bus" aria-hidden="true">
+            <span class="pipeline__current"></span>
+            <span class="pipeline__spark"></span>
+          </span>
+          <ol class="steps" role="list">
+            ${steps.map(
+              (step, i) => html`
+                <li class="step reveal" data-step>
+                  <span class="step__node" aria-hidden="true"></span>
+                  <span class="step__branch" aria-hidden="true"></span>
+                  <div
+                    class="step__card emblem-host"
+                    data-tilt
+                    data-spot
+                    data-perch
+                  >
+                    <span class="step__circuit" aria-hidden="true"></span>
+                    ${perchedDragon(i % 2 === 0 ? 'left' : 'right', `step-${i + 1}`)}
+                    <span class="step__emblem">
+                      ${emblem(
+                        step.emblem ?? STEP_EMBLEM_ORDER[i % STEP_EMBLEM_ORDER.length] ?? 'compass',
+                      )}
+                    </span>
+                    <h3 class="step__title">${step.title}</h3>
+                    <p class="step__body">${step.body}</p>
+                  </div>
+                </li>
+              `,
+            )}
+          </ol>
+        </div>
       </div>
     </section>
   `;
@@ -602,13 +668,15 @@ export function renderContact(p: Profile): SafeHtml {
       aria-labelledby="contact-title"
       tabindex="-1"
     >
+      <div class="circuit-field" aria-hidden="true"></div>
       <div class="container grid">
         <div class="contact__intro reveal">
           <p class="eyebrow">Contact</p>
           <h2 class="section__title" id="contact-title">${contact.heading}</h2>
           <p class="section__intro">${contact.intro}</p>
 
-          <div class="email-card" data-spot>
+          <div class="email-card current-host" data-spot>
+            <span class="current-ring" aria-hidden="true"></span>
             <p class="email-card__label" id="email-label">Email</p>
             <div class="email-card__row">
               <a class="email-card__address" href="mailto:${person.email}">${person.email}</a>
@@ -724,6 +792,7 @@ export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
   const { person } = p;
   return html`
     <footer class="site-footer">
+      <div class="circuit-field" aria-hidden="true"></div>
       <div class="container site-footer__closing">
         <p class="site-footer__statement">Have something worth building?</p>
         <a class="btn btn--primary" href="#contact" data-magnetic>
