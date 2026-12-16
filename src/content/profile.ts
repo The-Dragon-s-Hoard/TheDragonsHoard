@@ -104,8 +104,8 @@ export const profile: Profile = {
   work: {
     heading: 'Selected work',
     intro:
-      'Products I am building now. Each one is a real problem I am working end to end, from schema ' +
-      'to interface. Status labels are literal: nothing is marked shipped until it is.',
+      'What I am building now: a real problem, worked end to end from schema to interface. ' +
+      'Status labels are literal: nothing is marked shipped until it is.',
     projects: [
       {
         id: 'veldrune',
@@ -141,63 +141,6 @@ export const profile: Profile = {
           'In active development as a solo build. Working today: a shared calendar with Google ' +
           'Calendar sync, shopping list, pantry, recipe book, meal plan, chores, pets, garden, ' +
           'budget, and messages.',
-      },
-      {
-        id: 'nosh-off',
-        title: 'Nosh Off',
-        summary:
-          'Restaurant and cuisine voting for couples and groups, so “where should we eat?” ends in a decision.',
-        role: 'Solo build',
-        stack: ['Expo', 'React Native', 'TypeScript', 'Expo Router', 'Zustand'],
-        status: 'concept',
-        problem:
-          'Choosing where to eat is a small decision that stalls easily: everyone defers, nobody ' +
-          'commits, and the same few places win by default.',
-        approach:
-          'A cross-platform mobile app built with Expo and React Native, so one TypeScript ' +
-          'codebase runs on iOS, Android, and the web.',
-        outcome:
-          'Early stage. The app foundation is set up; the voting features are not built yet.',
-      },
-      {
-        id: 'social-anxiety',
-        title: 'Social Anxiety',
-        summary:
-          'A social network built around calm, control, and respect — a better alternative to the large incumbent platforms.',
-        role: 'Solo build — product, design, frontend, and backend',
-        stack: ['Next.js', 'React', 'Supabase', 'Tailwind CSS', 'Motion', 'Vitest', 'Playwright'],
-        status: 'in-progress',
-        problem:
-          'On the large platforms, people have little say over what they see or who can reach ' +
-          'them, and keeping a community safe tends to mean either reading everyone’s messages ' +
-          'or not moderating at all.',
-        approach:
-          'Give people the controls: friends-only posts, optional content warnings, block and ' +
-          'mute, and settings for who can send friend requests. Privacy rules are enforced in ' +
-          'the database, not only in the app. Moderators get roles, a reports queue, an ' +
-          'activity log, and suspensions, without reading private messages. Ten colour themes ' +
-          'and adjustable text size cover low vision and colour blindness.',
-        outcome:
-          'In active development and not yet open to the public. Accounts, posts, friends, live ' +
-          'notifications, reporting, data export, and the moderation dashboard are built.',
-      },
-      {
-        id: 'unfinished-business',
-        title: 'Unfinished Business',
-        summary: 'A follow-up and opportunity recovery tool for one-person businesses.',
-        role: 'Solo build',
-        stack: ['Next.js', 'React', 'Framer Motion'],
-        status: 'in-progress',
-        problem:
-          'When one person handles the selling, the delivery, and the admin, follow-ups are the first ' +
-          'thing to slip — and each missed one is work that quietly goes somewhere else.',
-        approach:
-          'A recovery inbox that shows who needs a reply today, flags leads going cold, drafts ' +
-          'follow-ups from templates (or optionally with Claude), and tracks revenue recovered by ' +
-          'channel. Business rules are kept apart from storage, so it can move from a local data ' +
-          'file to Supabase without touching the interface.',
-        outcome:
-          'Runs locally with today, contacts, deals, pipeline, and settings views. Not deployed yet.',
       },
     ],
   },

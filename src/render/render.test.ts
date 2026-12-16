@@ -110,13 +110,13 @@ describe('TODO handling', () => {
   const withTodos: Profile = structuredClone(profile);
   withTodos.credibility.shippedProjects = todo('Number of projects you have shipped to real users');
   withTodos.person.links.resume = todo('Add a résumé');
-  const sa = withTodos.work.projects.find((p) => p.id === 'social-anxiety');
-  if (sa) {
-    sa.problem = todo('problem');
-    sa.approach = todo('approach');
-    sa.outcome = todo('outcome');
-    sa.role = todo('role');
-    sa.stack = todo('stack');
+  const [first] = withTodos.work.projects;
+  if (first) {
+    first.problem = todo('problem');
+    first.approach = todo('approach');
+    first.outcome = todo('outcome');
+    first.role = todo('role');
+    first.stack = todo('stack');
   }
 
   it('omits every TODO from production markup', () => {
@@ -133,7 +133,7 @@ describe('TODO handling', () => {
 
   it('gives an all-TODO case study a graceful empty state in production', () => {
     const doc = parse(renderBody(withTodos, prod).value);
-    const dialog = doc.getElementById('project-social-anxiety');
+    const dialog = doc.getElementById(`project-${first?.id ?? ''}`);
     expect(dialog?.querySelector('.dialog__empty')).not.toBeNull();
   });
 });

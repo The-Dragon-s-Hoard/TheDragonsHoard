@@ -331,7 +331,7 @@ function statusBadge(status: ProjectStatus): SafeHtml {
   return html`<span class="badge badge--${status}">${STATUS_LABEL[status]}</span>`;
 }
 
-function projectImage(project: Project): SafeHtml {
+function projectImage(project: Project, lone = false): SafeHtml {
   const img = project.image;
   if (!img) {
     return html`<div class="card__art" aria-hidden="true">
@@ -343,7 +343,11 @@ function projectImage(project: Project): SafeHtml {
     class="card__img"
     src="${img.src}"
     srcset="${srcset}"
-    sizes="(min-width: 1024px) 560px, (min-width: 768px) 45vw, 92vw"
+    sizes="${
+      lone
+        ? '(min-width: 1440px) 740px, (min-width: 1024px) 52vw, 92vw'
+        : '(min-width: 1024px) 560px, (min-width: 768px) 45vw, 92vw'
+    }"
     width="${img.width}"
     height="${img.height}"
     alt="${img.alt}"
@@ -363,12 +367,17 @@ function stackChips(project: Project, opts: RenderOptions): SafeHtml | '' {
   );
 }
 
-export function renderProjectCard(project: Project, index: number, opts: RenderOptions): SafeHtml {
+export function renderProjectCard(
+  project: Project,
+  index: number,
+  opts: RenderOptions,
+  lone = false,
+): SafeHtml {
   const dialogId = `project-${project.id}`;
   return html`
     <li class="project-grid__item reveal">
       <article class="card" data-tilt data-perch data-spot aria-labelledby="${dialogId}-card-title">
-        ${perchedDragon(index % 2 === 0 ? 'left' : 'right', project.id)} ${projectImage(project)}
+        ${perchedDragon(index % 2 === 0 ? 'left' : 'right', project.id)} ${projectImage(project, lone)}
         <div class="card__body">
           <div class="card__meta">
             ${statusBadge(project.status)}
@@ -513,7 +522,9 @@ export function renderWork(p: Profile, opts: RenderOptions): SafeHtml {
           <p class="section__intro">${p.work.intro}</p>
         </header>
         <ul class="project-grid" role="list">
-          ${p.work.projects.map((project, i) => renderProjectCard(project, i, opts))}
+          ${p.work.projects.map((project, i) =>
+            renderProjectCard(project, i, opts, p.work.projects.length === 1),
+          )}
         </ul>
         ${p.work.projects.map((project) => renderProjectDialog(project, opts))}
       </div>
