@@ -549,9 +549,8 @@ export function renderCapabilities(p: Profile): SafeHtml {
         </header>
         <ul class="pillars" role="list">
           ${p.capabilities.items.map(
-            (item, i) => html`
+            (item) => html`
               <li class="pillar reveal" data-tilt data-spot>
-                <span class="pillar__index" aria-hidden="true">${pad2(i + 1)}</span>
                 <h3 class="pillar__title">${item.title}</h3>
                 <p>${item.body}</p>
               </li>
