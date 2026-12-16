@@ -517,7 +517,6 @@ export function renderWork(p: Profile, opts: RenderOptions): SafeHtml {
     <section class="section" id="work" aria-labelledby="work-title" tabindex="-1">
       <div class="container">
         <header class="section__head reveal">
-          <p class="eyebrow">01 — Work</p>
           <h2 class="section__title" id="work-title">${p.work.heading}</h2>
           <p class="section__intro">${p.work.intro}</p>
         </header>
@@ -544,7 +543,7 @@ export function renderCapabilities(p: Profile): SafeHtml {
     >
       <div class="container grid">
         <header class="section__head section__head--side reveal">
-          <p class="eyebrow">02 — Capabilities</p>
+          <p class="eyebrow">01 — Capabilities</p>
           <h2 class="section__title" id="capabilities-title">${p.capabilities.heading}</h2>
           <p class="section__intro">${p.capabilities.intro}</p>
         </header>
@@ -569,7 +568,7 @@ export function renderApproach(p: Profile): SafeHtml {
     <section class="section" id="approach" aria-labelledby="approach-title" tabindex="-1">
       <div class="container">
         <header class="section__head reveal">
-          <p class="eyebrow">03 — Approach</p>
+          <p class="eyebrow">02 — Approach</p>
           <h2 class="section__title" id="approach-title">${p.approach.heading}</h2>
           <p class="section__intro">${p.approach.intro}</p>
         </header>
@@ -602,7 +601,7 @@ export function renderContact(p: Profile): SafeHtml {
     >
       <div class="container grid">
         <div class="contact__intro reveal">
-          <p class="eyebrow">04 — Contact</p>
+          <p class="eyebrow">03 — Contact</p>
           <h2 class="section__title" id="contact-title">${contact.heading}</h2>
           <p class="section__intro">${contact.intro}</p>
 
