@@ -11,7 +11,9 @@ export const icons = {
     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
   ),
   moon: svg('<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>'),
-  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  menu: svg(
+    '<path d="M8.5 7H20M8.5 12H20M8.5 17H20"/><circle cx="5" cy="7" r="1.75"/><circle cx="5" cy="12" r="1.75"/><circle cx="5" cy="17" r="1.75"/>',
+  ),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   arrowRight: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   arrowUpRight: svg('<path d="M7 17L17 7M8 7h9v9"/>'),

@@ -170,13 +170,19 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('logo medallion hangs half below the navbar with a top gap', async ({ page }) => {
+test('logo medallion hangs below the navbar with its pin ring on screen', async ({ page }) => {
   const m = await page.evaluate(() => {
     const header = document.querySelector('.site-header')!.getBoundingClientRect();
     const inner = document.querySelector('.site-header__inner')!.getBoundingClientRect();
     const medal = document.querySelector('.brand__medallion')!.getBoundingClientRect();
     const eyebrow = document.querySelector('.hero .eyebrow')!.getBoundingClientRect();
+    const ring = getComputedStyle(document.querySelector('.brand__medallion')!, '::before');
+    const drop = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--logo-drop'),
+    );
     return {
+      ringOut: -parseFloat(ring.top), // how far the pin ring reaches past the medallion
+      dropPx: drop * parseFloat(getComputedStyle(document.documentElement).fontSize),
       navTop: header.top,
       navBottom: inner.bottom, // bottom edge of the bar (the 1px rule sits on it)
       navHeight: inner.height,
@@ -188,8 +194,9 @@ test('logo medallion hangs half below the navbar with a top gap', async ({ page 
     };
   });
   expect(m.size).toBeGreaterThan(m.navHeight);
-  expect(Math.abs(m.centreY - m.navBottom)).toBeLessThanOrEqual(1);
-  expect(m.top - m.navTop).toBeGreaterThanOrEqual(4); // visible gap above the logo
+  // Centred just below the bar's bottom edge, lowered by --logo-drop.
+  expect(Math.abs(m.centreY - m.navBottom - m.dropPx)).toBeLessThanOrEqual(1);
+  expect(m.top - m.ringOut - m.navTop).toBeGreaterThanOrEqual(2); // the whole ring shows
   expect(m.medalBottom).toBeLessThan(m.eyebrowTop); // never covers the hero text
 });
 

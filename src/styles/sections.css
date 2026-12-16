@@ -63,7 +63,7 @@
 
 .brand__medallion {
   position: absolute;
-  top: var(--logo-gap);
+  top: calc(var(--logo-gap) + var(--logo-drop));
   left: 0;
   z-index: calc(var(--z-menu) + 1);
   display: grid;

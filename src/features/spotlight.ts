@@ -1,15 +1,23 @@
 import { finePointer } from './env.ts';
 
+const FIELDS = '.hero__circuit, .circuit-field';
+
 /**
- * Pointer-following light. Writes the pointer position into --mx / --my on:
- *  - [data-spot] surfaces (spotlight wash + lit rim, see styles/elevation.css)
- *  - circuit backdrops (the hero's, and each section's .circuit-field), revealed in a pool
- *    around the pointer.
- * Mouse and trackpad only; touch keeps the resting positions set in CSS. The light only
- * tracks the pointer, so it is not motion in the reduced-motion sense and stays on.
+ * Light that follows the visitor. Writes a position into --mx / --my on:
+ *  - [data-spot] surfaces (spotlight wash + lit rim, see styles/elevation.css), mouse only;
+ *  - circuit backdrops (the hero's, and each section's .circuit-field), revealed in a pool.
+ *    With a mouse the pool follows the pointer. On touch screens, which have no pointer to
+ *    follow, it follows the scroll instead: the pool rides down each section at the middle
+ *    of the screen, drifting across it, so the board lights up as you read.
+ * The light only tracks the visitor, so it is not motion in the reduced-motion sense and
+ * stays on.
  */
 export function initSpotlight(): void {
-  if (!finePointer()) return;
+  const fields = [...document.querySelectorAll<HTMLElement>(FIELDS)];
+  if (!finePointer()) {
+    followScroll(fields);
+    return;
+  }
 
   for (const el of document.querySelectorAll<HTMLElement>('[data-spot]')) {
     el.addEventListener(
@@ -23,9 +31,7 @@ export function initSpotlight(): void {
     );
   }
 
-  // Circuit backdrops (the hero's, and the faint field behind each section and the
-  // footer) are lit in a pool that follows the pointer across their host.
-  for (const field of document.querySelectorAll<HTMLElement>('.hero__circuit, .circuit-field')) {
+  for (const field of fields) {
     const host = field.parentElement;
     if (!host) continue;
     let frame = 0;
@@ -44,4 +50,32 @@ export function initSpotlight(): void {
       { passive: true },
     );
   }
+}
+
+/** Touch: each visible field's pool sits at mid-screen and drifts across as you scroll. */
+function followScroll(fields: HTMLElement[]): void {
+  let frame = 0;
+  const update = (): void => {
+    frame = 0;
+    const mid = window.innerHeight * 0.45;
+    fields.forEach((field, i) => {
+      const host = field.parentElement;
+      if (!host) return;
+      const box = host.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      const y = mid - box.top;
+      const through = Math.min(1, Math.max(0, y / (box.height || 1)));
+      // Alternate sides section by section; the pool drifts from that side toward the other.
+      const from = i % 2 === 0 ? 0.8 : 0.2;
+      const x = from + (1 - 2 * from) * through * 0.6;
+      field.style.setProperty('--mx', `${Math.round(box.width * x)}px`);
+      field.style.setProperty('--my', `${Math.round(y)}px`);
+    });
+  };
+  const queue = (): void => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+  update();
 }

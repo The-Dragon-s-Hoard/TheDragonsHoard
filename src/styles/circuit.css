@@ -660,6 +660,112 @@
   box-shadow: var(--ring);
 }
 
+/* ── Mobile menu: the links as taps off a bus ──
+ * A trace runs down the left of the open menu, drawn in as it opens, with a pad and a
+ * short branch to each link; the current section's pad is lit. A faint stretch of board
+ * fades in from the right.
+ */
+@media (max-width: 767.98px) {
+  .js .site-nav__list {
+    isolation: isolate;
+  }
+
+  .js .site-nav__list::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--logo-hang) + var(--space-3) + 26px);
+    bottom: calc(var(--space-5) + 26px);
+    left: calc(var(--gutter) + 6px);
+    width: 2px;
+    border-radius: 1px;
+    background: linear-gradient(var(--color-accent), var(--color-border-strong));
+    transform-origin: top;
+  }
+
+  .js .site-nav__list.is-open::before {
+    animation: menu-bus 0.55s var(--ease-out) both;
+  }
+
+  .js .site-nav__list::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: light-dark(rgb(30 122 50 / 0.16), rgb(111 224 122 / 0.16));
+    mask:
+      var(--circuit) 0 0 / 160px 160px repeat,
+      radial-gradient(120% 90% at 100% 100%, #000, transparent 70%);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+
+  .js .site-nav__link {
+    position: relative;
+    padding-left: calc(var(--space-2) + 30px);
+    transition: color var(--dur-base) var(--ease-out);
+  }
+
+  /* The link's pad on the bus... */
+  .js .site-nav__link::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    width: 12px;
+    height: 12px;
+    translate: 0 -50%;
+    border: 2px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-bg);
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  /* ...and the branch out to its label. */
+  .js .site-nav__link::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 14px;
+    height: 2px;
+    translate: 0 -50%;
+    background: var(--color-border);
+    transition: background-color var(--dur-base) var(--ease-out);
+  }
+
+  .js .site-nav__link:is([aria-current='true'], :hover, :focus-visible) {
+    color: var(--color-accent-hover);
+  }
+
+  .js .site-nav__link:is([aria-current='true'], :hover, :focus-visible)::before {
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent);
+    box-shadow:
+      0 0 0 4px var(--color-accent-soft),
+      0 0 12px var(--color-accent-glow);
+  }
+
+  .js .site-nav__link:is([aria-current='true'], :hover, :focus-visible)::after {
+    background: var(--color-accent);
+  }
+}
+
+@keyframes menu-bus {
+  from {
+    scale: 1 0;
+  }
+}
+
+/* The menu button lights while the menu is open. */
+.nav-toggle[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent-hover);
+  box-shadow: 0 0 14px -4px var(--color-accent-glow);
+}
+
 /* ── Footer: the edge of the board ──
  * The divider is a trace that draws in, the brand mark is a small medallion with its own
  * ring of pins, the links are components wired along a trace, and a row of edge-connector
@@ -869,8 +975,15 @@ ul.site-footer__links {
   .site-footer__mark::before,
   .site-footer__closing::before,
   .site-footer__closing::after,
-  .theme-toggle__knob {
+  .theme-toggle__knob,
+  .site-nav__link,
+  .site-nav__link::before,
+  .site-nav__link::after {
     transition: none;
+  }
+
+  .js .site-nav__list.is-open::before {
+    animation: none;
   }
 
   /* The ring still lights to show focus, but the current holds still. */

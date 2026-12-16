@@ -65,14 +65,16 @@
   --gutter: clamp(1rem, 0.5rem + 2.2vw, 2.5rem);
   --container-max: 80rem;
   /*
-   * Header medallion geometry. The logo's centre sits exactly on the header's bottom
-   * edge, with --logo-gap between its top and the top of the header:
-   *   logo = 2 × (header − gap)   →  half the logo hangs below the header.
+   * Header medallion geometry. The logo is sized as if its centre sat on the header's
+   * bottom edge, with --logo-gap above it:
+   *   logo = 2 × (header − gap)
+   * then lowered by --logo-drop, so the ring of pins round it (13px out) stays on screen.
    */
   --header-h: 3.5rem; /* 56px on phones */
   --logo-gap: 0.375rem; /* 6px  → 100px medallion */
+  --logo-drop: 0.75rem; /* 12px: the pin ring clears the top of the page */
   --logo-size: calc(2 * (var(--header-h) - var(--logo-gap)));
-  --logo-hang: calc(var(--logo-size) / 2);
+  --logo-hang: calc(var(--logo-size) / 2 + var(--logo-drop));
 
   /* ── Radius ────────────────────────────────────────── */
   --radius-sm: 6px;
