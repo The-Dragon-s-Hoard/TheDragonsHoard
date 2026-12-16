@@ -252,7 +252,7 @@ export function renderCredibility(p: Profile, opts: RenderOptions): SafeHtml {
               : ''
           }
           ${
-            present(c.shippedProjects, opts)
+            c.shippedProjects !== undefined && present(c.shippedProjects, opts)
               ? html`<div class="cred__item reveal">
                   <dt>Projects shipped</dt>
                   <dd>
@@ -304,17 +304,21 @@ export function renderCredibility(p: Profile, opts: RenderOptions): SafeHtml {
               ${icons.linkedin} LinkedIn <span class="sr-only">(opens in a new tab)</span>
             </a>
           </li>
-          ${maybe(
-            links.resume,
-            opts,
-            (href) =>
-              html`<li>
+          ${
+            links.resume === undefined
+              ? ''
+              : maybe(
+                  links.resume,
+                  opts,
+                  (href) =>
+                    html`<li>
                 <a class="link-pill" href="${href}" ${linkAttrs(href)}
                   >${icons.file} Résumé (PDF)</a
                 >
               </li>`,
-            (m) => html`<li>${m}</li>`,
-          )}
+                  (m) => html`<li>${m}</li>`,
+                )
+          }
         </ul>
       </div>
     </section>

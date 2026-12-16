@@ -104,10 +104,11 @@ describe('validateProfile', () => {
 
 describe('loadProfile', () => {
   it('returns the profile with its TODO list', () => {
-    const { profile: loaded, todos } = loadProfile(profile);
-    expect(loaded).toBe(profile);
-    expect(todos.length).toBeGreaterThan(0);
-    expect(todos.every((t) => t.path && t.note)).toBe(true);
+    const p = clone();
+    p.credibility.education = todo('add later');
+    const { profile: loaded, todos } = loadProfile(p);
+    expect(loaded).toBe(p);
+    expect(todos).toEqual([{ path: 'credibility.education', note: 'add later' }]);
   });
 
   it('throws a ProfileError listing every problem', () => {
@@ -135,8 +136,9 @@ describe('isEmail', () => {
 describe('content honesty', () => {
   it('only states owner-supplied facts as non-TODO credibility values', () => {
     expect(profile.credibility.yearsExperience).toBe(4);
-    expect(isTodo(profile.credibility.shippedProjects)).toBe(true);
-    expect(isTodo(profile.credibility.coreTechnologies)).toBe(true);
+    expect(loadProfile(profile).todos).toEqual([]);
+    // Not stated until something actually launches.
+    expect(profile.credibility.shippedProjects).toBeUndefined();
     expect(profile.work.projects.every((p) => p.status !== 'shipped')).toBe(true);
   });
 });

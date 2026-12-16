@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { profile } from '../content/profile.ts';
-import type { Profile } from '../content/types.ts';
+import { todo, type Profile } from '../content/types.ts';
 import { renderBody, renderProjectCard, srcsetOf } from './sections.ts';
 import {
   absoluteUrl,
@@ -106,20 +106,33 @@ describe('page body', () => {
 });
 
 describe('TODO handling', () => {
+  // The live profile is fully filled in; this fixture puts placeholders back.
+  const withTodos: Profile = structuredClone(profile);
+  withTodos.credibility.shippedProjects = todo('Number of projects you have shipped to real users');
+  withTodos.person.links.resume = todo('Add a résumé');
+  const sa = withTodos.work.projects.find((p) => p.id === 'social-anxiety');
+  if (sa) {
+    sa.problem = todo('problem');
+    sa.approach = todo('approach');
+    sa.outcome = todo('outcome');
+    sa.role = todo('role');
+    sa.stack = todo('stack');
+  }
+
   it('omits every TODO from production markup', () => {
-    const markup = renderBody(profile, prod).value;
+    const markup = renderBody(withTodos, prod).value;
     expect(markup).not.toMatch(/TODO/);
     expect(markup).not.toContain('class="todo"');
   });
 
   it('shows TODO markers in development', () => {
-    const markup = renderBody(profile, dev).value;
+    const markup = renderBody(withTodos, dev).value;
     expect(markup).toContain('class="todo"');
     expect(markup).toContain('TODO: Number of projects you have shipped to real users');
   });
 
   it('gives an all-TODO case study a graceful empty state in production', () => {
-    const doc = parse(renderBody(profile, prod).value);
+    const doc = parse(renderBody(withTodos, prod).value);
     const dialog = doc.getElementById('project-social-anxiety');
     expect(dialog?.querySelector('.dialog__empty')).not.toBeNull();
   });
@@ -244,6 +257,16 @@ describe('brand logo', () => {
         height: 1,
       }),
     ).toBe('/a.webp 200w, /b.webp 800w');
+  });
+});
+
+describe('optional credibility fields', () => {
+  it('leaves out the résumé link and shipped stat when they are omitted', () => {
+    const markup = renderBody(profile, dev).value;
+    expect(profile.person.links.resume).toBeUndefined();
+    expect(profile.credibility.shippedProjects).toBeUndefined();
+    expect(markup).not.toContain('Résumé');
+    expect(markup).not.toContain('Projects shipped');
   });
 });
 

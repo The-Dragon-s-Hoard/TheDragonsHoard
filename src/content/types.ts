@@ -91,7 +91,8 @@ export interface Profile {
     links: {
       github: string;
       linkedin: string;
-      resume: Maybe<string>;
+      /** Omit when there is no résumé; the link is then not shown. */
+      resume?: Maybe<string>;
     };
   };
   availability: {
@@ -112,7 +113,8 @@ export interface Profile {
   };
   credibility: {
     yearsExperience: Maybe<number>;
-    shippedProjects: Maybe<number>;
+    /** Omit to hide the stat (for example, before anything has launched). */
+    shippedProjects?: Maybe<number>;
     coreTechnologies: Maybe<string[]>;
     education: Maybe<string>;
   };

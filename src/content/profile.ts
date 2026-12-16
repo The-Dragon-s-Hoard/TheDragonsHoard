@@ -9,7 +9,7 @@
  *  • Only state facts you can back up. Recruiters and clients do check.
  *  • After editing, the dev server restarts and reloads automatically.
  */
-import { todo, type Profile } from './types.ts';
+import type { Profile } from './types.ts';
 
 export const profile: Profile = {
   site: {
@@ -53,8 +53,7 @@ export const profile: Profile = {
     links: {
       github: 'https://github.com/The-Dragon-s-Hoard',
       linkedin: 'https://www.linkedin.com/in/theunprofessionalprofessional/',
-      // Put the PDF in /public (e.g. /public/resume.pdf) and set this to '/resume.pdf'.
-      resume: todo('Add a résumé PDF to /public and set its path here'),
+      // No résumé yet. To add one, put the PDF in /public and add: resume: '/resume.pdf',
     },
   },
 
@@ -86,11 +85,18 @@ export const profile: Profile = {
 
   credibility: {
     yearsExperience: 4,
-    shippedProjects: todo('Number of projects you have shipped to real users'),
-    coreTechnologies: todo(
-      'Your core languages / frameworks, e.g. ["TypeScript", "React", "Node.js", "PostgreSQL"]',
-    ),
-    education: todo('Degree, bootcamp, or certifications — or delete this line'),
+    // shippedProjects is left out until something launches; add e.g. `shippedProjects: 1,`.
+    coreTechnologies: [
+      'TypeScript',
+      'JavaScript',
+      'React',
+      'Next.js',
+      'Node.js',
+      'Supabase / PostgreSQL',
+      'React Native',
+      'Expo',
+    ],
+    education: 'Lambda School — Full Stack Web Development',
   },
 
   focusAreas: ['Full-stack development', 'Web application development'],
@@ -107,7 +113,7 @@ export const profile: Profile = {
         summary:
           'A household management platform for families that run more than one household structure.',
         role: 'Solo build — product, design, frontend, and backend',
-        stack: todo('Technologies used, e.g. ["TypeScript", "…"]'),
+        stack: ['Next.js', 'React', 'Supabase'],
         status: 'in-progress',
         problem:
           'Household logistics — chores, schedules, bills, documents — tend to live across group ' +
@@ -117,46 +123,64 @@ export const profile: Profile = {
           'Responsive web first, so it works on every device from day one, built solo end to end. ' +
           'The data model treats multiple household structures as the normal case rather than an ' +
           'add-on, so shared data and permissions stay correct as a family’s setup changes.',
-        outcome: todo('What has shipped so far, who uses it, or what you learned'),
+        outcome: 'In active development as a solo build. Not released yet.',
       },
       {
         id: 'nosh-off',
         title: 'Nosh Off',
         summary:
           'Restaurant and cuisine voting for couples and groups, so “where should we eat?” ends in a decision.',
-        role: todo('Your role, e.g. "Solo build"'),
-        stack: todo('Technologies used'),
+        role: 'Solo build',
+        stack: ['Expo', 'React Native', 'TypeScript', 'Expo Router', 'Zustand'],
         status: 'concept',
         problem:
           'Choosing where to eat is a small decision that stalls easily: everyone defers, nobody ' +
           'commits, and the same few places win by default.',
-        approach: todo('How it works — voting mechanics, platform, notable technical decisions'),
-        outcome: todo('Current state or results'),
+        approach:
+          'A cross-platform mobile app built with Expo and React Native, so one TypeScript ' +
+          'codebase runs on iOS, Android, and the web.',
+        outcome:
+          'Early stage. The app foundation is set up; the voting features are not built yet.',
       },
       {
         id: 'social-anxiety',
         title: 'Social Anxiety',
         summary:
-          'A social network project aimed at being a better alternative to the large incumbent platforms.',
-        role: todo('Your role'),
-        stack: todo('Technologies used'),
-        status: 'concept',
-        problem: todo('What specifically the incumbents get wrong that this fixes'),
-        approach: todo('Product and technical approach'),
-        outcome: todo('Current state or results'),
+          'A social network built around calm, control, and respect — a better alternative to the large incumbent platforms.',
+        role: 'Solo build — product, design, frontend, and backend',
+        stack: ['Next.js', 'React', 'Supabase', 'Tailwind CSS', 'Motion', 'Vitest', 'Playwright'],
+        status: 'in-progress',
+        problem:
+          'On the large platforms, people have little say over what they see or who can reach ' +
+          'them, and keeping a community safe tends to mean either reading everyone’s messages ' +
+          'or not moderating at all.',
+        approach:
+          'Give people the controls: friends-only posts, optional content warnings, block and ' +
+          'mute, and settings for who can send friend requests. Privacy rules are enforced in ' +
+          'the database, not only in the app. Moderators get roles, a reports queue, an ' +
+          'activity log, and suspensions, without reading private messages. Ten colour themes ' +
+          'and adjustable text size cover low vision and colour blindness.',
+        outcome:
+          'In active development and not yet open to the public. Accounts, posts, friends, live ' +
+          'notifications, reporting, data export, and the moderation dashboard are built.',
       },
       {
         id: 'unfinished-business',
         title: 'Unfinished Business',
         summary: 'A follow-up and opportunity recovery tool for one-person businesses.',
-        role: todo('Your role'),
-        stack: todo('Technologies used'),
-        status: 'concept',
+        role: 'Solo build',
+        stack: ['Next.js', 'React', 'Framer Motion'],
+        status: 'in-progress',
         problem:
           'When one person handles the selling, the delivery, and the admin, follow-ups are the first ' +
           'thing to slip — and each missed one is work that quietly goes somewhere else.',
-        approach: todo('How the tool surfaces and recovers dropped opportunities'),
-        outcome: todo('Current state or results'),
+        approach:
+          'A recovery inbox that shows who needs a reply today, flags leads going cold, drafts ' +
+          'follow-ups from templates (or optionally with Claude), and tracks revenue recovered by ' +
+          'channel. Business rules are kept apart from storage, so it can move from a local data ' +
+          'file to Supabase without touching the interface.',
+        outcome:
+          'Runs locally with today, contacts, deals, pipeline, and settings views. Not deployed yet.',
       },
     ],
   },

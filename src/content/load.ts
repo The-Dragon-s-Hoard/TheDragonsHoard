@@ -85,7 +85,7 @@ export function validateProfile(p: Profile): string[] {
   if (!isAbsoluteUrl(p.person.links.github)) problems.push('person.links.github must be a URL');
   if (!isAbsoluteUrl(p.person.links.linkedin)) problems.push('person.links.linkedin must be a URL');
   const resume = p.person.links.resume;
-  if (!isTodo(resume) && !isLink(resume)) {
+  if (resume !== undefined && !isTodo(resume) && !isLink(resume)) {
     problems.push('person.links.resume must be a URL or a path starting with /');
   }
 
@@ -98,7 +98,7 @@ export function validateProfile(p: Profile): string[] {
     problems.push('credibility.yearsExperience must be a non-negative whole number');
   }
   const shipped = p.credibility.shippedProjects;
-  if (!isTodo(shipped) && (!Number.isInteger(shipped) || shipped < 0)) {
+  if (shipped !== undefined && !isTodo(shipped) && (!Number.isInteger(shipped) || shipped < 0)) {
     problems.push('credibility.shippedProjects must be a non-negative whole number');
   }
 
