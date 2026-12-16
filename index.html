@@ -13,6 +13,8 @@
         var s = null;
         try {
           s = localStorage.getItem('theme');
+          // The loading coin plays once per visit (features/loader.ts).
+          if (sessionStorage.getItem('loader-seen')) d.classList.add('loader-seen');
         } catch (e) {}
         d.dataset.theme =
           s === 'light' || s === 'dark'

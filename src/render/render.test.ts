@@ -210,6 +210,15 @@ describe('case-study screenshots', () => {
   });
 });
 
+describe('loading coin', () => {
+  it('loads its logo lazily, so a skipped coin never fetches it', () => {
+    const doc = parse(renderBody(profile, prod).value);
+    const imgs = [...doc.querySelectorAll('[data-loader] img')];
+    expect(imgs.length).toBeGreaterThan(0);
+    expect(imgs.every((img) => img.getAttribute('loading') === 'lazy')).toBe(true);
+  });
+});
+
 describe('work section head', () => {
   const doc = parse(renderBody(profile, prod).value);
   const head = doc.querySelector('#work .work__head');

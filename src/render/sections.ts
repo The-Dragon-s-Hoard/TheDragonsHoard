@@ -1011,7 +1011,9 @@ export function renderLoader(p: Profile): SafeHtml {
     width="${MEDALLION_LOGO_PX}"
     height="${Math.round((MEDALLION_LOGO_PX * p.brand.logo.height) / p.brand.logo.width)}"
     alt=""
+    loading="lazy"
   />`;
+  // Lazy: on a later page of a visit the coin is hidden, so its logo is never fetched.
   return html`<div class="loader" data-loader aria-hidden="true">
     ${coin(logo, 'loader')}
     <span class="loader__shadow"></span>

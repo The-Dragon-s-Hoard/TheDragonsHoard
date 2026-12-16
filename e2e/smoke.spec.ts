@@ -290,3 +290,13 @@ test('cards tilt on a fixed 3D stage from the very first hover', async ({ page }
     await page.mouse.move(2, 2);
   }
 });
+
+test('the loading coin plays once per visit', async ({ page }) => {
+  // First page of the visit: the coin is up.
+  await expect(page.locator('[data-loader]')).toBeVisible();
+  // Any later page in the same visit skips it, and the hero is not held back.
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/loader-seen/);
+  await expect(page.locator('[data-loader]')).toHaveCount(0);
+  await expect(page.locator('.hero__name')).toHaveCSS('opacity', '1');
+});

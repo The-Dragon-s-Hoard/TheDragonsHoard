@@ -24,7 +24,8 @@
   animation: loader-out 0.45s var(--ease-out) 6.5s forwards;
 }
 
-html:not(.js) .loader {
+html:not(.js) .loader,
+html.loader-seen .loader {
   display: none;
 }
 
@@ -35,7 +36,7 @@ html:not(.js) .loader {
 
 /* Hold the hero's entrance until the page is revealed, so it plays where it can be seen.
    index.html drops .js if the main script never runs, which releases it too. */
-html.js:has(.loader:not(.is-done)) .hero [data-enter] {
+html.js:not(.loader-seen):has(.loader:not(.is-done)) .hero [data-enter] {
   animation-play-state: paused;
 }
 
