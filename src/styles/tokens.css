@@ -104,6 +104,7 @@
   --z-menu: 110;
   --z-progress: 120;
   --z-skip: 200;
+  --z-loader: 300;
 }
 
 @media (min-width: 1024px) {

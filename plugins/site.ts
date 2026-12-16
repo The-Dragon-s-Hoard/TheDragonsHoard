@@ -55,6 +55,28 @@ export function sitePlugin(): Plugin {
   };
 }
 
+/**
+ * Dev server only: hide the page until its styles arrive. In development Vite injects CSS
+ * from JavaScript, so without this the unstyled page (and the full-size logo) flashes on
+ * every load, then colours and borders animate in from browser defaults. Transitions are
+ * paused too; main.ts removes this style one frame after its stylesheets are in.
+ * Builds link the stylesheet in the head, which already blocks rendering, so they skip it.
+ */
+export function devUnstyledFlashPlugin(): Plugin {
+  return {
+    name: 'dev-unstyled-flash',
+    apply: 'serve',
+    transformIndexHtml: () => [
+      {
+        tag: 'style',
+        attrs: { 'data-dev-unstyled': '' },
+        children: 'body{visibility:hidden}*,*::before,*::after{transition:none!important}',
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+}
+
 /** Build only: preload the Latin font files so the hero heading paints in its final face sooner. */
 export function fontPreloadPlugin(): Plugin {
   let base = '/';

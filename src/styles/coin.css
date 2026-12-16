@@ -1,0 +1,52 @@
+/*
+ * The hoard coin (markup: coin() in render/sections.ts). Shared by the page loader and
+ * the back-to-top button; each sets the coin's size and how it turns.
+ */
+
+.coin {
+  --coin-size: 2.125rem;
+  position: relative;
+  width: var(--coin-size);
+  height: var(--coin-size);
+  transform-style: preserve-3d;
+}
+
+.coin > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* Stacked discs give the coin a milled edge when it turns side-on. */
+.coin__edge {
+  background: color-mix(in srgb, var(--color-accent) 50%, #000);
+  transform: translateZ(var(--z));
+}
+
+.coin__face {
+  display: grid;
+  place-items: center;
+  color: var(--color-on-accent);
+  background: radial-gradient(
+    circle at 34% 28%,
+    color-mix(in srgb, var(--color-accent-hover) 50%, #fff) 0,
+    var(--color-accent) 48%,
+    color-mix(in srgb, var(--color-accent) 60%, #000) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--color-accent) 45%, #000),
+    inset 0 0 0 3px color-mix(in srgb, var(--color-accent-hover) 60%, #fff),
+    inset 0 0 0 4px color-mix(in srgb, var(--color-accent) 70%, #000);
+  backface-visibility: hidden;
+  transform: translateZ(2px);
+}
+
+.coin__face--back {
+  transform: rotateY(0.5turn) translateZ(2px);
+}
+
+.coin__face .icon {
+  width: 47%;
+  height: 47%;
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.25));
+}

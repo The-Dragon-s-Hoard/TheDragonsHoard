@@ -23,6 +23,13 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
   concept: 'Concept',
 };
 
+/**
+ * Display width of the header logo. Its width and height attributes use this rather than
+ * the artwork's full size, so before the stylesheet applies (Vite's dev server injects CSS
+ * from JS) the logo shows small instead of filling the screen. CSS sets the final size.
+ */
+const MEDALLION_LOGO_PX = 96;
+
 const TRANSPARENT_PIXEL =
   'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
@@ -71,8 +78,8 @@ export function renderHeader(p: Profile): SafeHtml {
               src="${srcFor(p.brand.logo, 192)}"
               srcset="${srcsetOf(p.brand.logo, [96, 192, 256])}"
               sizes="(min-width: 1024px) 108px, 84px"
-              width="${p.brand.logo.width}"
-              height="${p.brand.logo.height}"
+              width="${MEDALLION_LOGO_PX}"
+              height="${Math.round((MEDALLION_LOGO_PX * p.brand.logo.height) / p.brand.logo.width)}"
               alt=""
               fetchpriority="high"
             />
@@ -754,10 +761,31 @@ export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
   `;
 }
 
-// ─── Back to top ───────────────────────────────────────────────────────────
+// ─── The hoard coin: page loader and back to top ───────────────────────────
 
 /** Depths of the stacked discs that make the coin's edge (faces sit at ±2px). */
 const COIN_EDGE_DEPTHS = [-1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75];
+
+/** A 3D coin with the same mark on both faces (styles/coin.css). Decorative. */
+function coin(mark: SafeHtml, modifier: string): SafeHtml {
+  return html`<span class="coin coin--${modifier}" aria-hidden="true">
+    ${COIN_EDGE_DEPTHS.map((z) => html`<span class="coin__edge" style="--z: ${z}px"></span>`)}
+    <span class="coin__face">${mark}</span>
+    <span class="coin__face coin__face--back">${mark}</span>
+  </span>`;
+}
+
+/**
+ * The page "thinking": a coin from the hoard spinning on its edge while the page loads.
+ * features/loader.ts fades it out once everything has loaded. It never takes clicks, and
+ * CSS clears it on its own after a few seconds if script never runs (styles/loader.css).
+ */
+export function renderLoader(): SafeHtml {
+  return html`<div class="loader" data-loader aria-hidden="true">
+    ${coin(icons.gem, 'loader')}
+    <span class="loader__shadow"></span>
+  </div>`;
+}
 
 /**
  * A plain link to #top (works without JS). Inside, a coin from the hoard turns over as
@@ -779,11 +807,7 @@ export function renderToTop(): SafeHtml {
         transform="rotate(-90 32 32)"
       />
     </svg>
-    <span class="coin" aria-hidden="true">
-      ${COIN_EDGE_DEPTHS.map((z) => html`<span class="coin__edge" style="--z: ${z}px"></span>`)}
-      <span class="coin__face">${icons.arrowUp}</span>
-      <span class="coin__face coin__face--back">${icons.arrowUp}</span>
-    </span>
+    ${coin(icons.arrowUp, 'to-top')}
     <span class="sr-only">Back to top</span>
   </a>`;
 }
@@ -792,7 +816,7 @@ export function renderToTop(): SafeHtml {
 
 export function renderBody(p: Profile, opts: RenderOptions): SafeHtml {
   return html`
-    ${renderHeader(p)}
+    ${renderLoader()} ${renderHeader(p)}
     <main id="main" tabindex="-1">
       ${renderHero(p)} ${renderCredibility(p, opts)} ${renderWork(p, opts)} ${renderCapabilities(p)}
       ${renderApproach(p)} ${renderContact(p)}

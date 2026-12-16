@@ -129,7 +129,9 @@ try {
         }).observe({ type: 'largest-contentful-paint', buffered: true });
       });
       await page.goto(BASE, { waitUntil: 'networkidle' });
-      await page.waitForTimeout(400);
+      // The page loader clears itself, then the hero entrance (≈1.4s) plays.
+      await page.waitForSelector('[data-loader]', { state: 'detached', timeout: 6000 });
+      await page.waitForTimeout(1500);
       if (SHOT_WIDTHS.has(width)) {
         await page.screenshot({ path: `${outDir}hero-${width}-${theme}.png` });
       }

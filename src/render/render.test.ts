@@ -220,8 +220,11 @@ describe('brand logo', () => {
     expect(link?.getAttribute('aria-label')).toContain(profile.person.name);
     const img = link?.querySelector('.brand__medallion img');
     expect(img?.getAttribute('alt')).toBe('');
-    expect(img?.getAttribute('width')).toBe(String(profile.brand.logo.width));
-    expect(img?.getAttribute('height')).toBe(String(profile.brand.logo.height));
+    // Display size, not the artwork's full size, with the artwork's aspect ratio.
+    const w = Number(img?.getAttribute('width'));
+    const h = Number(img?.getAttribute('height'));
+    expect(w).toBeLessThanOrEqual(128);
+    expect(h / w).toBeCloseTo(profile.brand.logo.height / profile.brand.logo.width, 1);
     expect(img?.getAttribute('srcset')).toMatch(/96w.*192w.*256w/);
     expect(img?.getAttribute('sizes')).toBeTruthy();
   });
@@ -297,6 +300,14 @@ describe('dragons', () => {
   it('gives every dragon gradient a unique id', () => {
     const ids = [...doc.querySelectorAll('svg linearGradient')].map((g) => g.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('renders a decorative page loader first, with a two-faced coin', () => {
+    const loader = doc.body.firstElementChild;
+    expect(loader?.matches('.loader[data-loader]')).toBe(true);
+    expect(loader?.getAttribute('aria-hidden')).toBe('true');
+    expect(loader?.querySelectorAll('.coin--loader .coin__face')).toHaveLength(2);
+    expect(loader?.querySelector('a, button, [tabindex]')).toBeNull();
   });
 
   it('renders a labelled back-to-top link that works without JS', () => {

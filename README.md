@@ -110,6 +110,7 @@ team (Framer Motion itself is React-only; this site has no React).
 | Medallion hover lift and press            | `features/pointer.ts`   | lazy chunk     |
 | Hero panel parallax + pointer lean, count | `features/hero.ts`      | lazy chunk     |
 | Perched dragons                           | `features/dragons.ts`   | lazy chunk     |
+| Page loader (spinning coin)               | `features/loader.ts`    | initial script |
 | Back-to-top coin and progress ring        | `features/to-top.ts`    | lazy chunk     |
 | Spotlight wash + lit rims, hero circuit   | `features/spotlight.ts` | main bundle    |
 
@@ -137,10 +138,22 @@ The dragons are hand-built inline SVG (`src/render/dragons.ts`, styles in
 - Moving parts read CSS custom properties (`--head`, `--blink`, `--hop`, `--wing`,
   `--tail`). Script only sets numbers; CSS springs do the easing.
 
-## Back to top
+## The hoard coin
 
-The back-to-top button is a coin from the hoard (`renderToTop()` in
-`src/render/sections.ts`, `src/styles/to-top.css`, `src/features/to-top.ts`). It
+A 3D emerald coin (`coin()` in `src/render/sections.ts`, `src/styles/coin.css`) appears
+in two places.
+
+**Page loader** (`renderLoader()`, `src/styles/loader.css`, `src/features/loader.ts`).
+While the page loads, the coin spins on its edge over the page background, with a gem on
+its face. Once the window has loaded it fades out and the hero's entrance plays. It stays
+up at least 0.7s from the start of navigation, so a fast reload shows a turn rather than a
+flicker, and at most 3.5s, so a slow image cannot hold the page. It never takes clicks,
+and it only exists with JavaScript on. If the script never runs, CSS clears it after 5s.
+Under reduced motion the coin rests face up and gently fades in and out instead of
+spinning. On the dev server the page stays hidden until its styles have loaded
+(`devUnstyledFlashPlugin` in `plugins/site.ts`), so the unstyled page never flashes.
+
+**Back to top** (`renderToTop()`, `src/styles/to-top.css`, `src/features/to-top.ts`). It
 appears once most of the hero has scrolled away. As you read, the coin turns over three
 times in 3D and a thin ring fills around it. At the end of the page it lands face up and
 glows. Hovering flicks it over once more. The coin only moves when the page scrolls or
