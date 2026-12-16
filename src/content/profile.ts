@@ -102,7 +102,7 @@ export const profile: Profile = {
   focusAreas: ['Full-stack development', 'Web application development'],
 
   work: {
-    heading: 'Selected work',
+    heading: 'Current project',
     intro:
       'What I am building now: a real problem, worked end to end from schema to interface. ' +
       'Status labels are literal: nothing is marked shipped until it is.',
