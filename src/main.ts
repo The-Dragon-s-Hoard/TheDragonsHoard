@@ -4,6 +4,7 @@ import './styles/base.css';
 import './styles/components.css';
 import './styles/sections.css';
 import './styles/dragons.css';
+import './styles/to-top.css';
 import './styles/elevation.css';
 
 import { initTheme } from './features/theme.ts';

@@ -6,7 +6,7 @@ import {
   type ProjectStatus,
   type ResponsiveImage,
 } from '../content/types.ts';
-import { ouroboros, perchedDragon } from './dragons.ts';
+import { perchedDragon } from './dragons.ts';
 import { icons } from './icons.ts';
 import { maybe, present, type RenderOptions } from './options.ts';
 
@@ -22,8 +22,6 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
   'in-progress': 'In progress',
   concept: 'Concept',
 };
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
 
 const TRANSPARENT_PIXEL =
   'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -381,7 +379,6 @@ export function renderProjectCard(
         <div class="card__body">
           <div class="card__meta">
             ${statusBadge(project.status)}
-            <span class="card__index" aria-hidden="true">${pad2(index + 1)}</span>
           </div>
           <h3 class="card__title" id="${dialogId}-card-title">${project.title}</h3>
           <p class="card__summary">${project.summary}</p>
@@ -759,14 +756,34 @@ export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
 
 // ─── Back to top ───────────────────────────────────────────────────────────
 
+/** Depths of the stacked discs that make the coin's edge (faces sit at ±2px). */
+const COIN_EDGE_DEPTHS = [-1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75];
+
 /**
- * A plain link to #top (works without JS), wrapped in an ouroboros whose body grows
- * with scroll progress until the dragon bites its own tail at the end of the page.
+ * A plain link to #top (works without JS). Inside, a coin from the hoard turns over as
+ * you read while a thin ring fills around it; at the end of the page it lands face up.
  */
 export function renderToTop(): SafeHtml {
   return html`<a class="to-top" href="#top" data-to-top>
-    ${ouroboros('progress', 'to-top')}
-    <span class="to-top__arrow" aria-hidden="true">${icons.arrowUp}</span>
+    <svg class="to-top__ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <circle class="to-top__track" cx="32" cy="32" r="29" fill="none" stroke-width="1.5" />
+      <circle
+        class="to-top__fill"
+        cx="32"
+        cy="32"
+        r="29"
+        fill="none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        pathLength="100"
+        transform="rotate(-90 32 32)"
+      />
+    </svg>
+    <span class="coin" aria-hidden="true">
+      ${COIN_EDGE_DEPTHS.map((z) => html`<span class="coin__edge" style="--z: ${z}px"></span>`)}
+      <span class="coin__face">${icons.arrowUp}</span>
+      <span class="coin__face coin__face--back">${icons.arrowUp}</span>
+    </span>
     <span class="sr-only">Back to top</span>
   </a>`;
 }

@@ -109,7 +109,8 @@ team (Framer Motion itself is React-only; this site has no React).
 | Card tilt (≤4°), magnetic CTAs, press     | `features/pointer.ts`   | lazy chunk     |
 | Medallion hover lift and press            | `features/pointer.ts`   | lazy chunk     |
 | Hero panel parallax + pointer lean, count | `features/hero.ts`      | lazy chunk     |
-| Perched dragons, back-to-top ouroboros    | `features/dragons.ts`   | lazy chunk     |
+| Perched dragons                           | `features/dragons.ts`   | lazy chunk     |
+| Back-to-top coin and progress ring        | `features/to-top.ts`    | lazy chunk     |
 | Spotlight wash + lit rims, hero circuit   | `features/spotlight.ts` | main bundle    |
 
 Rules the code follows:
@@ -133,13 +134,18 @@ The dragons are hand-built inline SVG (`src/render/dragons.ts`, styles in
   when you hover the card. On touch, a tap makes it hop and flap. Each dragon stretches its
   wing once the first time it scrolls into view. Add one to any element by giving that
   element `data-perch` and putting `perchedDragon(...)` inside it.
-- **Ouroboros:** `ouroboros(mode, id)`. In `progress` mode it is the back-to-top button.
-  The dragon's body grows with reading progress, and at the end of the page it bites its
-  own tail. `spin` mode is a looping spinner for real waits. The site has no loading
-  waits today, so it is not used yet. Render `ouroboros('spin', id)` wherever one is
-  needed.
 - Moving parts read CSS custom properties (`--head`, `--blink`, `--hop`, `--wing`,
-  `--tail`, `--p`). Script only sets numbers; CSS springs do the easing.
+  `--tail`). Script only sets numbers; CSS springs do the easing.
+
+## Back to top
+
+The back-to-top button is a coin from the hoard (`renderToTop()` in
+`src/render/sections.ts`, `src/styles/to-top.css`, `src/features/to-top.ts`). It
+appears once most of the hero has scrolled away. As you read, the coin turns over three
+times in 3D and a thin ring fills around it. At the end of the page it lands face up and
+glows. Hovering flicks it over once more. The coin only moves when the page scrolls or
+you hover it. Under reduced motion it stays face up and only the ring tracks. Without
+JavaScript it is a plain link to `#top`.
 
 ## Elevation layer
 

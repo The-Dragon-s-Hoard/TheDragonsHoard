@@ -303,7 +303,9 @@ describe('dragons', () => {
     const link = doc.querySelector<HTMLAnchorElement>('a.to-top');
     expect(link?.getAttribute('href')).toBe('#top');
     expect(link?.textContent?.trim()).toBe('Back to top');
-    expect(link?.querySelector('svg.ouroboros')?.getAttribute('aria-hidden')).toBe('true');
+    expect(link?.querySelector('svg.to-top__ring')?.getAttribute('aria-hidden')).toBe('true');
+    expect(link?.querySelector('.coin')?.getAttribute('aria-hidden')).toBe('true');
+    expect(link?.querySelectorAll('.coin__face')).toHaveLength(2);
     expect(doc.getElementById('top')).not.toBeNull();
   });
 });

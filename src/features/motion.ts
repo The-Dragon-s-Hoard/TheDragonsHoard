@@ -7,6 +7,7 @@ import { initHero } from './hero.ts';
 import { initPointerEffects } from './pointer.ts';
 import { initScrollProgress } from './progress.ts';
 import { initReveal } from './reveal.ts';
+import { initToTop } from './to-top.ts';
 
 export function initMotion(): void {
   initScrollProgress();
@@ -14,4 +15,5 @@ export function initMotion(): void {
   initPointerEffects();
   initHero();
   initDragons();
+  initToTop();
 }
