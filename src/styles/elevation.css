@@ -1,0 +1,391 @@
+/*
+ * Elevation layer: light, depth and finish on top of the component styles.
+ *
+ *  - [data-spot] surfaces catch a soft spotlight and a lit rim that follow the pointer
+ *    (positions come from src/features/spotlight.ts; without it they rest at the top).
+ *  - One depth system: an inner top highlight plus layered ambient and key shadows.
+ *  - Circuit traces: the hero backdrop, section seams and card art share one motif.
+ *
+ * Nothing here animates on its own; every transition answers hover, focus or the pointer.
+ */
+
+:root {
+  --edge-hi: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.055));
+  --depth-1: var(--edge-hi), 0 1px 1px rgb(0 0 0 / 0.12), 0 4px 12px -6px rgb(0 0 0 / 0.3);
+  --depth-2:
+    var(--edge-hi), 0 1px 2px rgb(0 0 0 / 0.14), 0 12px 28px -12px rgb(0 0 0 / 0.42),
+    0 2px 6px -2px rgb(0 0 0 / 0.16);
+  --depth-3:
+    var(--edge-hi), 0 2px 4px rgb(0 0 0 / 0.14), 0 28px 56px -18px rgb(0 0 0 / 0.55),
+    0 0 0 1px light-dark(transparent, rgb(111 224 122 / 0.04));
+  --surface-sheen: linear-gradient(
+    180deg,
+    light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.025)),
+    transparent 38%
+  );
+  --spot-color: light-dark(rgb(30 122 50 / 0.07), rgb(111 224 122 / 0.075));
+  --rim-color: light-dark(rgb(30 122 50 / 0.55), rgb(111 224 122 / 0.6));
+  --circuit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='black' stroke-width='1.1'%3E%3Cpath d='M0 40h40l20 20h40l20-20h40M40 160v-40l20-20h20M120 0v30l-10 10M100 160v-30l20-20h40M0 120h20l10-10V80M80 0v20l-10 10H50'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='40' cy='40' r='2.6'/%3E%3Ccircle cx='100' cy='60' r='2.6'/%3E%3Ccircle cx='80' cy='100' r='2.6'/%3E%3Ccircle cx='110' cy='40' r='2.6'/%3E%3Ccircle cx='30' cy='80' r='2.6'/%3E%3Ccircle cx='50' cy='30' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ── Spotlight + lit rim ────────────────────────────── */
+
+[data-spot] {
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  isolation: isolate;
+}
+
+[data-spot]::before,
+[data-spot]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+/* Soft wash under the content. */
+[data-spot]::before {
+  z-index: -1;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    var(--spot-color),
+    transparent 65%
+  );
+}
+
+/* A 1px rim that lights up nearest the pointer. */
+[data-spot]::after {
+  z-index: 2;
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    var(--rim-color),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+[data-spot]:hover::before,
+[data-spot]:hover::after,
+[data-spot]:focus-within::after {
+  opacity: 1;
+}
+
+/* Elements that clip their own overflow keep the rim inside the border. */
+.code-card__inner[data-spot]::after {
+  inset: 0;
+}
+
+/* ── Depth system ───────────────────────────────────── */
+
+.card,
+.pillar,
+.email-card,
+.contact-form {
+  background-image: var(--surface-sheen);
+  box-shadow: var(--depth-1);
+}
+
+.card:hover,
+.card:focus-within {
+  box-shadow: var(--depth-3);
+}
+
+.pillar,
+.email-card {
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.pillar:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--depth-2);
+}
+
+.contact-form {
+  box-shadow: var(--depth-2);
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn--primary {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 8px 20px -8px var(--color-accent-glow);
+}
+
+.btn--primary:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 2px 4px rgb(0 0 0 / 0.2),
+    0 14px 32px -10px var(--color-accent-glow);
+}
+
+/* A single sheen crosses the button on hover; it does not repeat. */
+.btn--primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.34) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.btn--primary:hover::before {
+  transform: translateX(120%);
+  transition: transform 720ms var(--ease-out);
+}
+
+/* ── Typography ─────────────────────────────────────── */
+
+.hero__title {
+  letter-spacing: -0.035em;
+}
+
+.hero__role {
+  text-shadow: 0 0 40px light-dark(transparent, rgb(111 224 122 / 0.25));
+}
+
+.section__title {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.section__intro,
+.hero__value {
+  text-wrap: pretty;
+}
+
+/* ── Hero: circuit backdrop revealed around the pointer ─ */
+
+.hero__circuit {
+  --mx: 78%;
+  --my: 38%;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: light-dark(rgb(30 122 50 / 0.3), rgb(111 224 122 / 0.42));
+  /* Pattern ∩ pointer pool ∩ a fade into the next section. */
+  mask:
+    var(--circuit) 0 0 / 160px 160px repeat,
+    radial-gradient(
+      380px circle at var(--mx) var(--my),
+      #000,
+      rgb(0 0 0 / 0.12) 70%,
+      rgb(0 0 0 / 0.05)
+    ),
+    linear-gradient(#000 60%, transparent);
+  mask-composite: intersect;
+}
+
+/* ── Credibility: a floating bar over the hero's edge ─── */
+
+.cred {
+  position: relative;
+  z-index: var(--z-raised);
+  /* Overlaps the hero's lower edge; less on phones, where the CTAs sit close above. */
+  margin-top: calc(clamp(1.25rem, 3vw, 3rem) * -1);
+  border-block: 0;
+  background: transparent;
+}
+
+.cred__bar.container {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  background-image: var(--surface-sheen);
+  box-shadow: var(--depth-3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+@media (min-width: 768px) {
+  .cred__bar.container {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+
+/* ── Section seams: a lit trace across each border ─── */
+
+.section--alt,
+.site-footer {
+  /* Aligns the seam with the container's left edge at every width. */
+  --seam-x: max(var(--gutter), (100% - var(--container-max)) / 2);
+  position: relative;
+}
+
+.section--alt::before,
+.site-footer::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: var(--seam-x);
+  width: min(28rem, 50%);
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-accent), transparent);
+  pointer-events: none;
+}
+
+.section--alt::after,
+.site-footer::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: calc(var(--seam-x) - 3px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 12px var(--color-accent-glow);
+  pointer-events: none;
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+}
+
+/* ── Project card art ───────────────────────────────── */
+
+.card__art {
+  background:
+    radial-gradient(70% 90% at 50% 100%, var(--color-accent-soft), transparent 70%),
+    radial-gradient(120% 90% at 85% 0%, var(--color-accent-soft), transparent 60%),
+    var(--color-surface-2);
+}
+
+.card__art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  opacity: 0.16;
+  mask: var(--circuit) center / 160px 160px repeat;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.card:hover .card__art::before {
+  opacity: 0.3;
+}
+
+/* The monogram sits on a small glass chip, like a component on a board. */
+.card__art span {
+  display: grid;
+  place-items: center;
+  min-width: 5.5rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  box-shadow:
+    var(--edge-hi),
+    0 12px 30px -12px rgb(0 0 0 / 0.5),
+    0 0 0 6px color-mix(in srgb, var(--color-surface) 35%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: var(--text-2xl);
+}
+
+/* ── Approach steps ─────────────────────────────────── */
+
+.step {
+  position: relative;
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+.step__num {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding-top: 0;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--edge-hi);
+  font-size: var(--text-xs);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.step__title {
+  transition: color var(--dur-base) var(--ease-out);
+}
+
+.step:hover .step__num {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 0 0 5px var(--color-accent-soft);
+}
+
+.step:hover .step__title {
+  color: var(--color-accent);
+}
+
+/* ── Footer closing statement ───────────────────────── */
+
+.site-footer__closing {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+  padding-block: var(--space-6) var(--space-8);
+  margin-bottom: var(--space-7);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.site-footer__statement {
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .site-footer__closing {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+/* ── Reduced motion ─────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--primary::before {
+    display: none;
+  }
+
+  [data-spot]::before,
+  [data-spot]::after,
+  .step,
+  .step__num {
+    transition: none;
+  }
+}

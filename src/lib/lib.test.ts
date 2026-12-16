@@ -7,7 +7,16 @@ import {
   validateContact,
   type ContactFields,
 } from './contact.ts';
-import { clamp, magneticOffset, scrollProgress, staggerDelay, tiltFromPointer } from './motion.ts';
+import {
+  clamp,
+  HEAD_DOWN_MAX,
+  HEAD_UP_MAX,
+  headAngle,
+  magneticOffset,
+  scrollProgress,
+  staggerDelay,
+  tiltFromPointer,
+} from './motion.ts';
 import { nextTheme, parseTheme, resolveTheme } from './theme.ts';
 
 describe('html', () => {
@@ -154,5 +163,35 @@ describe('theme', () => {
     expect(parseTheme(1)).toBeNull();
     expect(nextTheme('dark')).toBe('light');
     expect(nextTheme('light')).toBe('dark');
+  });
+});
+
+describe('headAngle', () => {
+  it('looks level at a point straight ahead', () => {
+    expect(headAngle(-200, 0, false)).toBe(0);
+    expect(headAngle(200, 0, true)).toBe(0);
+  });
+
+  it('raises the snout toward a point above and lowers it toward one below', () => {
+    expect(headAngle(-200, -100, false)).toBeGreaterThan(0);
+    expect(headAngle(-200, 100, false)).toBeLessThan(0);
+    expect(headAngle(200, -100, true)).toBeGreaterThan(0);
+  });
+
+  it('mirrors: a mirrored dragon sees the mirrored point the same way', () => {
+    expect(headAngle(300, -60, true)).toBe(headAngle(-300, -60, false));
+  });
+
+  it('stays within the neck limits, even for points behind the dragon', () => {
+    for (const [dx, dy] of [
+      [0, -5000],
+      [0, 5000],
+      [900, -900],
+      [900, 900],
+    ] as const) {
+      const a = headAngle(dx, dy, false);
+      expect(a).toBeLessThanOrEqual(HEAD_UP_MAX);
+      expect(a).toBeGreaterThanOrEqual(HEAD_DOWN_MAX);
+    }
   });
 });

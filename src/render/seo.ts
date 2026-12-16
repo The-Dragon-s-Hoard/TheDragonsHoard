@@ -5,8 +5,18 @@ export function canonicalUrl(p: Profile): string {
   return `${p.site.url}/`;
 }
 
+/**
+ * Absolute URL for a site path. Paths are relative to `site.url`, which may include a
+ * sub-path (a GitHub Pages project site), so a leading slash does not reset to the domain.
+ */
 export function absoluteUrl(p: Profile, path: string): string {
-  return new URL(path, `${p.site.url}/`).toString();
+  return new URL(path.replace(/^\/+/, ''), `${p.site.url}/`).toString();
+}
+
+/** Vite `base` for a site URL: its path with a trailing slash ("/" at a domain root). */
+export function basePath(siteUrl: string): string {
+  const path = new URL(siteUrl).pathname.replace(/\/+$/, '');
+  return `${path}/`;
 }
 
 /** schema.org `Person` for search engines. */

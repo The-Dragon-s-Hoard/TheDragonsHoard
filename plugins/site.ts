@@ -2,7 +2,10 @@ import type { Plugin, ResolvedConfig } from 'vite';
 import { profile } from '../src/content/profile.ts';
 import { loadProfile } from '../src/content/load.ts';
 import { renderBody } from '../src/render/sections.ts';
-import { renderHead, renderRobots, renderSitemap } from '../src/render/seo.ts';
+import { basePath, renderHead, renderRobots, renderSitemap } from '../src/render/seo.ts';
+
+/** Public path the site is served from, taken from `site.url` (e.g. "/TheDragonsHoard/"). */
+export const SITE_BASE = basePath(profile.site.url);
 
 /**
  * Pre-renders the page from `src/content/profile.ts` into index.html,

@@ -893,7 +893,8 @@ html:not(.js) .theme-toggle {
 /* ── Footer ─────────────────────────────────────────── */
 
 .site-footer {
-  padding-block: var(--space-7);
+  /* Extra room at the end so the floating back-to-top ring never covers the last line. */
+  padding-block: var(--space-7) calc(var(--space-7) + 3.25rem);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }

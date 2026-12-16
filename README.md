@@ -97,15 +97,17 @@ circuit green on a green-black background (a deep forest green in the light them
 Animation uses [Motion](https://motion.dev), the framework-agnostic engine from the Framer Motion
 team (Framer Motion itself is React-only; this site has no React).
 
-| Effect                                    | Where                  | Loaded         |
-| ----------------------------------------- | ---------------------- | -------------- |
-| Hero entrance (staggered rise + de-blur)  | CSS `@keyframes`       | with the page  |
-| Mobile menu stagger, case-study spring-in | `motion/mini` (WAAPI)  | initial script |
-| Scroll reveals, 60ms stagger, once        | `features/reveal.ts`   | lazy chunk     |
-| Spring scroll-progress bar                | `features/progress.ts` | lazy chunk     |
-| Card tilt (≤4°), magnetic CTAs, press     | `features/pointer.ts`  | lazy chunk     |
-| Medallion hover lift and press            | `features/pointer.ts`  | lazy chunk     |
-| Hero panel parallax + pointer lean, count | `features/hero.ts`     | lazy chunk     |
+| Effect                                    | Where                   | Loaded         |
+| ----------------------------------------- | ----------------------- | -------------- |
+| Hero entrance (staggered rise + de-blur)  | CSS `@keyframes`        | with the page  |
+| Mobile menu stagger, case-study spring-in | `motion/mini` (WAAPI)   | initial script |
+| Scroll reveals, 60ms stagger, once        | `features/reveal.ts`    | lazy chunk     |
+| Spring scroll-progress bar                | `features/progress.ts`  | lazy chunk     |
+| Card tilt (≤4°), magnetic CTAs, press     | `features/pointer.ts`   | lazy chunk     |
+| Medallion hover lift and press            | `features/pointer.ts`   | lazy chunk     |
+| Hero panel parallax + pointer lean, count | `features/hero.ts`      | lazy chunk     |
+| Perched dragons, back-to-top ouroboros    | `features/dragons.ts`   | lazy chunk     |
+| Spotlight wash + lit rims, hero circuit   | `features/spotlight.ts` | main bundle    |
 
 Rules the code follows:
 
@@ -116,6 +118,36 @@ Rules the code follows:
 - If a script fails to load, content is shown statically rather than left hidden.
 
 Spring presets and easing live in `src/features/env.ts`.
+
+## Dragons
+
+The dragons are hand-built inline SVG (`src/render/dragons.ts`, styles in
+`src/styles/dragons.css`). Every one is `aria-hidden` and ignores clicks.
+
+- **Perched dragon:** `perchedDragon(corner, id)` sits on a card's top corner with its
+  claws over the edge and its tail down the side. Project cards alternate left and right,
+  and one sits on the contact form. Its head follows the mouse within reach, and it blinks
+  when you hover the card. On touch, a tap makes it hop and flap. Each dragon stretches its
+  wing once the first time it scrolls into view. Add one to any element by giving that
+  element `data-perch` and putting `perchedDragon(...)` inside it.
+- **Ouroboros:** `ouroboros(mode, id)`. In `progress` mode it is the back-to-top button.
+  The dragon's body grows with reading progress, and at the end of the page it bites its
+  own tail. `spin` mode is a looping spinner for real waits. The site has no loading
+  waits today, so it is not used yet. Render `ouroboros('spin', id)` wherever one is
+  needed.
+- Moving parts read CSS custom properties (`--head`, `--blink`, `--hop`, `--wing`,
+  `--tail`, `--p`). Script only sets numbers; CSS springs do the easing.
+
+## Elevation layer
+
+`src/styles/elevation.css` holds the finish:
+
+- One depth system (`--depth-1…3`: inner top highlight plus layered shadows).
+- Elements with `data-spot` get a pointer-following wash and lit rim.
+- A circuit-trace motif runs through the hero backdrop (revealed around the pointer), the
+  card art and the section seams.
+- The credibility bar floats over the hero's edge.
+- The primary button has a one-pass sheen.
 
 ## Project structure
 
@@ -153,38 +185,25 @@ Import the repo. Vercel detects Vite. Keep the defaults (`npm run build`, output
 
 ### GitHub Pages
 
-The default `site.url` assumes a **user site**: a repository named `TheDragonsHoard.github.io`,
-served at `https://thedragonshoard.github.io`. Add `.github/workflows/deploy.yml`:
+The site is set up as a **project site** for the
+[The-Dragon-s-Hoard/TheDragonsHoard](https://github.com/The-Dragon-s-Hoard/TheDragonsHoard)
+repository, served at `https://the-dragon-s-hoard.github.io/TheDragonsHoard/`. Vite's `base`
+is taken from the path in `site.url` (`src/content/profile.ts`), so asset URLs, the preview
+server and the tests all follow it.
 
-```yaml
-name: Deploy
-on:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment: github-pages
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
-      - uses: actions/deploy-pages@v4
-```
+`.github/workflows/deploy.yml` runs lint, unit tests and the build on every push to `main`,
+then publishes `dist` to Pages. It can also be started by hand from the **Actions** tab.
 
-Then go to repo **Settings → Pages → Source: GitHub Actions**. For a project site
-(`username.github.io/repo-name/`) instead, set `base: '/repo-name/'` in `vite.config.ts` and make
-`site.url` match.
+One-time setup: in the repository, go to **Settings → Pages → Source: GitHub Actions**.
 
-With a custom domain, add `public/CNAME` containing the domain and update `site.url`.
+On a project site, `robots.txt` is served from `/TheDragonsHoard/robots.txt`. Search engines
+only read it at the domain root, so submit `sitemap.xml` in Google Search Console instead.
+
+With a custom domain, add `public/CNAME` containing the domain and set `site.url` to the bare
+domain (for example `https://example.com`). The base then becomes `/` automatically.
+
+The dev and preview servers also serve under the base path, for example
+`http://localhost:5173/TheDragonsHoard/`.
 
 ## WebStorm
 

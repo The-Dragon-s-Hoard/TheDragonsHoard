@@ -1,5 +1,5 @@
 /**
- * Visual QA against a running preview server (default http://localhost:4173).
+ * Visual QA against a running preview server (default http://localhost:4173 + the site base).
  *
  *   npm run build && npm run preview      # terminal 1
  *   npm run qa:visual                     # terminal 2
@@ -9,9 +9,10 @@
  */
 import { chromium, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { SITE_BASE } from '../plugins/site.ts';
 import { fileURLToPath } from 'node:url';
 
-const BASE = process.env.BASE_URL ?? 'http://localhost:4173/';
+const BASE = process.env.BASE_URL ?? `http://localhost:4173${SITE_BASE}`;
 const WIDTHS = [360, 390, 768, 1024, 1440, 1920];
 const SHOT_WIDTHS = new Set([390, 1440]);
 const outDir = fileURLToPath(new URL('../test-results/screens/', import.meta.url));

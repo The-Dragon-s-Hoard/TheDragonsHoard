@@ -3,7 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { profile } from '../content/profile.ts';
 import type { Profile } from '../content/types.ts';
 import { renderBody, renderProjectCard, srcsetOf } from './sections.ts';
-import { personJsonLd, renderHead, renderRobots, renderSitemap, safeJson } from './seo.ts';
+import {
+  absoluteUrl,
+  basePath,
+  personJsonLd,
+  renderHead,
+  renderRobots,
+  renderSitemap,
+  safeJson,
+} from './seo.ts';
 
 const prod = { showTodos: false, year: 2026 };
 const dev = { showTodos: true, year: 2026 };
@@ -236,5 +244,49 @@ describe('brand logo', () => {
         height: 1,
       }),
     ).toBe('/a.webp 200w, /b.webp 800w');
+  });
+});
+
+describe('dragons', () => {
+  const doc = parse(renderBody(profile, prod).value);
+
+  it('perches a decorative dragon on every project card, alternating corners', () => {
+    const cards = [...doc.querySelectorAll('.card')];
+    expect(cards.length).toBeGreaterThan(0);
+    cards.forEach((card, i) => {
+      const perch = card.querySelector('svg.perch');
+      expect(perch?.getAttribute('aria-hidden')).toBe('true');
+      expect(perch?.getAttribute('focusable')).toBe('false');
+      expect(perch?.classList.contains(i % 2 === 0 ? 'perch--left' : 'perch--right')).toBe(true);
+    });
+  });
+
+  it('gives every dragon gradient a unique id', () => {
+    const ids = [...doc.querySelectorAll('svg linearGradient')].map((g) => g.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('renders a labelled back-to-top link that works without JS', () => {
+    const link = doc.querySelector<HTMLAnchorElement>('a.to-top');
+    expect(link?.getAttribute('href')).toBe('#top');
+    expect(link?.textContent?.trim()).toBe('Back to top');
+    expect(link?.querySelector('svg.ouroboros')?.getAttribute('aria-hidden')).toBe('true');
+    expect(doc.getElementById('top')).not.toBeNull();
+  });
+});
+
+describe('site base path', () => {
+  const sub = { ...profile, site: { ...profile.site, url: 'https://example.github.io/Repo' } };
+  const root = { ...profile, site: { ...profile.site, url: 'https://example.com' } };
+
+  it('derives the Vite base from the path in site.url', () => {
+    expect(basePath('https://example.github.io/Repo')).toBe('/Repo/');
+    expect(basePath('https://example.com')).toBe('/');
+  });
+
+  it('keeps sub-paths when making absolute URLs', () => {
+    expect(absoluteUrl(sub, '/og-image.png')).toBe('https://example.github.io/Repo/og-image.png');
+    expect(absoluteUrl(root, '/og-image.png')).toBe('https://example.com/og-image.png');
+    expect(renderRobots(sub)).toContain('Sitemap: https://example.github.io/Repo/sitemap.xml');
   });
 });

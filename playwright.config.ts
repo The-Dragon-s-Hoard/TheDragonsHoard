@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { SITE_BASE } from './plugins/site.ts';
 
 const PORT = 4173;
+const ORIGIN = `http://localhost:${PORT}${SITE_BASE}`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -9,7 +11,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/`,
+    baseURL: ORIGIN,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -21,7 +23,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/`,
+    url: ORIGIN,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

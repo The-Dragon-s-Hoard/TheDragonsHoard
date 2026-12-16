@@ -13,9 +13,11 @@ import { todo, type Profile } from './types.ts';
 
 export const profile: Profile = {
   site: {
-    // TODO: replace with your real domain once you have one (no trailing slash).
-    // This default matches a GitHub Pages user site for the TheDragonsHoard account.
-    url: 'https://thedragonshoard.github.io',
+    // Where the site is served (no trailing slash). This is the GitHub Pages project site
+    // for The-Dragon-s-Hoard/TheDragonsHoard. Its path ("/TheDragonsHoard") also becomes
+    // Vite's `base`, so built asset URLs follow it. With a custom domain, set the bare
+    // domain here (e.g. 'https://example.com') and the base becomes "/".
+    url: 'https://the-dragon-s-hoard.github.io/TheDragonsHoard',
     title: 'Philip R. McDavid-Hodder — Software Engineer',
     description:
       'Philip R. McDavid-Hodder is a full-stack software engineer in Springfield, Tennessee, ' +
@@ -50,7 +52,7 @@ export const profile: Profile = {
     location: 'Springfield, Tennessee',
     email: 'philiprmcdavid@gmail.com',
     links: {
-      github: 'https://github.com/TheDragonsHoard',
+      github: 'https://github.com/The-Dragon-s-Hoard',
       linkedin: 'https://www.linkedin.com/in/theunprofessionalprofessional/',
       // Put the PDF in /public (e.g. /public/resume.pdf) and set this to '/resume.pdf'.
       resume: todo('Add a résumé PDF to /public and set its path here'),

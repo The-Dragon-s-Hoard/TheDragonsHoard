@@ -6,6 +6,7 @@ import {
   type ProjectStatus,
   type ResponsiveImage,
 } from '../content/types.ts';
+import { ouroboros, perchedDragon } from './dragons.ts';
 import { icons } from './icons.ts';
 import { maybe, present, type RenderOptions } from './options.ts';
 
@@ -156,7 +157,7 @@ function heroCode(p: Profile): SafeHtml {
   lines.push(['status', availability.open ? 'available' : 'booked']);
   return html`<div class="hero__art" data-enter="3" aria-hidden="true">
     <div class="code-card" data-parallax>
-      <div class="code-card__inner" data-lean>
+      <div class="code-card__inner" data-lean data-spot>
         <div class="code-card__bar">
           <span></span><span></span><span></span>
           <span class="code-card__file">engineer.ts</span>
@@ -176,6 +177,7 @@ export function renderHero(p: Profile): SafeHtml {
   const first = hero.builds[0] ?? '';
   return html`
     <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__circuit" aria-hidden="true"></div>
       <div class="container grid">
         <div class="hero__copy">
           <p class="eyebrow" data-enter="0">${hero.eyebrow}</p>
@@ -229,7 +231,7 @@ export function renderCredibility(p: Profile, opts: RenderOptions): SafeHtml {
   const links = p.person.links;
   return html`
     <section class="cred" aria-labelledby="cred-title">
-      <div class="container">
+      <div class="container cred__bar" data-spot>
         <h2 class="sr-only" id="cred-title">At a glance</h2>
         <dl class="cred__list">
           ${
@@ -361,8 +363,8 @@ export function renderProjectCard(project: Project, index: number, opts: RenderO
   const dialogId = `project-${project.id}`;
   return html`
     <li class="project-grid__item reveal">
-      <article class="card" data-tilt aria-labelledby="${dialogId}-card-title">
-        ${projectImage(project)}
+      <article class="card" data-tilt data-perch data-spot aria-labelledby="${dialogId}-card-title">
+        ${perchedDragon(index % 2 === 0 ? 'left' : 'right', project.id)} ${projectImage(project)}
         <div class="card__body">
           <div class="card__meta">
             ${statusBadge(project.status)}
@@ -534,7 +536,7 @@ export function renderCapabilities(p: Profile): SafeHtml {
         <ul class="pillars" role="list">
           ${p.capabilities.items.map(
             (item, i) => html`
-              <li class="pillar reveal">
+              <li class="pillar reveal" data-spot>
                 <span class="pillar__index" aria-hidden="true">${pad2(i + 1)}</span>
                 <h3 class="pillar__title">${item.title}</h3>
                 <p>${item.body}</p>
@@ -589,7 +591,7 @@ export function renderContact(p: Profile): SafeHtml {
           <h2 class="section__title" id="contact-title">${contact.heading}</h2>
           <p class="section__intro">${contact.intro}</p>
 
-          <div class="email-card">
+          <div class="email-card" data-spot>
             <p class="email-card__label" id="email-label">Email</p>
             <div class="email-card__row">
               <a class="email-card__address" href="mailto:${person.email}">${person.email}</a>
@@ -610,12 +612,15 @@ export function renderContact(p: Profile): SafeHtml {
 
         <form
           class="contact-form reveal"
+          data-perch
+          data-spot
           novalidate
           data-contact
           data-to="${person.email}"
           data-subject-prefix="${contact.subjectPrefix}"
           aria-labelledby="contact-form-title"
         >
+          ${perchedDragon('right', 'contact')}
           <h3 class="contact-form__title" id="contact-form-title">Send a project note</h3>
           <p class="contact-form__hint">All fields except project type are required.</p>
 
@@ -702,6 +707,12 @@ export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
   const { person } = p;
   return html`
     <footer class="site-footer">
+      <div class="container site-footer__closing">
+        <p class="site-footer__statement">Have something worth building?</p>
+        <a class="btn btn--primary" href="#contact" data-magnetic>
+          Start a conversation ${icons.arrowRight}
+        </a>
+      </div>
       <div class="container site-footer__inner">
         <div class="site-footer__brand">
           <img
@@ -733,6 +744,20 @@ export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
   `;
 }
 
+// ─── Back to top ───────────────────────────────────────────────────────────
+
+/**
+ * A plain link to #top (works without JS), wrapped in an ouroboros whose body grows
+ * with scroll progress until the dragon bites its own tail at the end of the page.
+ */
+export function renderToTop(): SafeHtml {
+  return html`<a class="to-top" href="#top" data-to-top>
+    ${ouroboros('progress', 'to-top')}
+    <span class="to-top__arrow" aria-hidden="true">${icons.arrowUp}</span>
+    <span class="sr-only">Back to top</span>
+  </a>`;
+}
+
 // ─── Page ──────────────────────────────────────────────────────────────────
 
 export function renderBody(p: Profile, opts: RenderOptions): SafeHtml {
@@ -742,6 +767,6 @@ export function renderBody(p: Profile, opts: RenderOptions): SafeHtml {
       ${renderHero(p)} ${renderCredibility(p, opts)} ${renderWork(p, opts)} ${renderCapabilities(p)}
       ${renderApproach(p)} ${renderContact(p)}
     </main>
-    ${renderFooter(p, opts)}
+    ${renderFooter(p, opts)} ${renderToTop()}
   `;
 }

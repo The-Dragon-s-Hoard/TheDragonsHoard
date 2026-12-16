@@ -59,3 +59,18 @@ function round(n: number): number {
   const r = Math.round(n * 100) / 100;
   return Object.is(r, -0) ? 0 : r;
 }
+
+/** Limits for a perched dragon's head turn, in degrees (positive raises the snout). */
+export const HEAD_UP_MAX = 24;
+export const HEAD_DOWN_MAX = -30;
+
+/**
+ * Angle that turns a left-facing dragon's head toward a point (dx, dy) away from its
+ * neck pivot, in screen pixels. Mirrored dragons face right, so dx is flipped. When the
+ * point is behind the dragon it cranes rather than spinning its head around.
+ */
+export function headAngle(dx: number, dy: number, mirrored: boolean): number {
+  const ahead = mirrored ? dx : -dx; // distance in the direction the snout points
+  const deg = (Math.atan2(-dy, Math.max(ahead, 80)) * 180) / Math.PI;
+  return round(clamp(deg, HEAD_DOWN_MAX, HEAD_UP_MAX));
+}

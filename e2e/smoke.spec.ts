@@ -3,7 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  // Relative to baseURL, which includes the site's base path.
+  await page.goto('./');
 });
 
 test('has one h1 naming the engineer and their role', async ({ page }) => {
@@ -190,4 +191,24 @@ test('logo medallion hangs half below the navbar with a top gap', async ({ page 
   expect(Math.abs(m.centreY - m.navBottom)).toBeLessThanOrEqual(1);
   expect(m.top - m.navTop).toBeGreaterThanOrEqual(4); // visible gap above the logo
   expect(m.medalBottom).toBeLessThan(m.eyebrowTop); // never covers the hero text
+});
+
+test('back-to-top ring appears after the hero and returns to the top', async ({ page }) => {
+  const toTop = page.getByRole('link', { name: 'Back to top' }).and(page.locator('.to-top'));
+  await expect(toTop).toBeHidden();
+  await page.evaluate(() => {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+  });
+  await expect(toTop).toBeVisible();
+  await expect(toTop).toHaveClass(/is-complete/);
+  await toTop.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
+  await expect(page.locator('#main')).toBeFocused();
+});
+
+test('perched dragons are decorative and never block clicks', async ({ page }) => {
+  const perch = page.locator('.card svg.perch').first();
+  await expect(perch).toHaveAttribute('aria-hidden', 'true');
+  expect(await perch.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
 });
