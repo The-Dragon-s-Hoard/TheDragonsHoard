@@ -18,7 +18,16 @@ npm-debug.log*
 .idea/shelf
 .idea/usage.statistics.xml
 .idea/claudeCodeEditorTabs.xml
+.idea/
 
 # env
 .env
 .env.*
+
+.github
+.github/workflows
+.github/
+
+.run
+
+.e2e
