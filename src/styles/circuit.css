@@ -486,25 +486,178 @@
   }
 }
 
-/* The theme switch as a chip: leads on its left and right sides. */
+/* The theme switch: a knob riding a trace between a sun pad and a moon pad. The knob sits
+   on the current theme's pad and carries its icon; clicking slides it to the other. */
 .theme-toggle {
-  position: relative;
+  /* Track width; the knob's travel follows from it. */
+  --switch-w: 68px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--switch-w);
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
 }
 
-.theme-toggle::before {
+.theme-toggle__track {
+  position: relative;
+  width: var(--switch-w);
+  height: 30px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.22);
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+
+/* The trace the knob rides along. */
+.theme-toggle__track::before {
   content: '';
   position: absolute;
-  inset: 11px -5px;
-  z-index: -1;
-  color: var(--color-border-strong);
-  background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 8px);
-  mask: linear-gradient(90deg, #000 0 5px, transparent 5px calc(100% - 5px), #000 0);
-  pointer-events: none;
-  transition: color var(--dur-base) var(--ease-out);
+  top: 50%;
+  right: 14px;
+  left: 14px;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-border-strong) 0 2px,
+    transparent 2px 5px
+  );
 }
 
-.theme-toggle:is(:hover, :focus-visible)::before {
+/* The pads at each end, marked with the theme they switch to. */
+.theme-toggle__end {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  translate: 0 -50%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.theme-toggle__end--sun {
+  left: 4px;
+}
+
+.theme-toggle__end--moon {
+  right: 4px;
+}
+
+.theme-toggle__end .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.theme-toggle__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow:
+    0 0 0 3px var(--color-accent-soft),
+    0 0 12px var(--color-accent-glow);
+  transition:
+    transform 0.5s var(--spring),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.theme-toggle__knob .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
+}
+
+/* Dark: the knob rides over to the moon pad. Travel is the track's width less its border
+   (2px), the knob (24px) and the knob's inset at each end (2px + 2px). */
+:root[data-theme='dark'] .theme-toggle__knob {
+  transform: translateX(calc(var(--switch-w) - 30px));
+}
+
+/* The narrowest phones: a shorter track, smaller pads and tighter header gaps, so the
+   header keeps the medallion, status, switch and menu button on one row. */
+@media (max-width: 389.98px) {
+  .site-header__inner {
+    gap: 6px;
+  }
+
+  .theme-toggle {
+    --switch-w: 52px;
+  }
+
+  .theme-toggle__end {
+    width: 16px;
+    height: 16px;
+  }
+
+  .theme-toggle__end--sun {
+    left: 5px;
+  }
+
+  .theme-toggle__end--moon {
+    right: 5px;
+  }
+
+  .theme-toggle__end .icon {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* The knob shows the current theme. */
+.theme-toggle__sun,
+.theme-toggle__moon {
+  display: none;
+}
+
+:root[data-theme='light'] .theme-toggle__sun,
+:root[data-theme='dark'] .theme-toggle__moon {
+  display: grid;
+}
+
+.theme-toggle:hover .theme-toggle__track {
+  border-color: var(--color-border-strong);
+}
+
+.theme-toggle:hover .theme-toggle__end {
+  border-color: var(--color-accent);
   color: var(--color-accent);
+}
+
+.theme-toggle:hover .theme-toggle__knob {
+  box-shadow:
+    0 0 0 4px var(--color-accent-soft),
+    0 0 18px var(--color-accent-glow);
+}
+
+.theme-toggle:active .theme-toggle__knob {
+  scale: 0.92;
+}
+
+.theme-toggle:focus-visible {
+  outline: none;
+}
+
+.theme-toggle:focus-visible .theme-toggle__track {
+  box-shadow: var(--ring);
 }
 
 /* ── Footer: the edge of the board ──
@@ -715,7 +868,8 @@ ul.site-footer__links {
   .brand__medallion::before,
   .site-footer__mark::before,
   .site-footer__closing::before,
-  .site-footer__closing::after {
+  .site-footer__closing::after,
+  .theme-toggle__knob {
     transition: none;
   }
 

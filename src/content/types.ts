@@ -70,6 +70,19 @@ export type Emblem =
   | 'shield'
   | 'plane';
 
+/** A headline figure in the credibility bar, also shown on the hero's code card. */
+export interface Stat {
+  /** Identifier used as the property name on the hero's engineer.ts card. */
+  key: string;
+  label: string;
+  /** A whole number. Counts up when it scrolls into view. */
+  value: number;
+  /** The figure is a lower bound and is shown with a plus, e.g. 350+. */
+  atLeast?: boolean;
+  /** Optional word after the figure, e.g. "years". */
+  unit?: string;
+}
+
 export interface Capability {
   title: string;
   body: string;
@@ -128,7 +141,8 @@ export interface Profile {
     visual: 'code' | 'logo';
   };
   credibility: {
-    yearsExperience: Maybe<number>;
+    /** Headline figures, in display order. Only figures you can back up. */
+    stats: Stat[];
     /** Omit to hide the stat (for example, before anything has launched). */
     shippedProjects?: Maybe<number>;
     coreTechnologies: Maybe<string[]>;

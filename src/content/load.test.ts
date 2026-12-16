@@ -83,11 +83,12 @@ describe('validateProfile', () => {
 
   it('rejects non-integer metrics but allows TODOs', () => {
     const p = clone();
-    p.credibility.yearsExperience = 2.5;
+    p.credibility.stats = [{ key: 'commits', label: 'Commits', value: 2.5 }];
     expect(validateProfile(p)).toContain(
-      'credibility.yearsExperience must be a non-negative whole number',
+      'credibility.stats[0].value must be a non-negative whole number',
     );
-    p.credibility.yearsExperience = todo('later');
+    p.credibility.stats = [{ key: 'commits', label: 'Commits', value: 3 }];
+    p.credibility.shippedProjects = todo('later');
     expect(validateProfile(p)).toEqual([]);
   });
 
@@ -135,10 +136,14 @@ describe('isEmail', () => {
 
 describe('content honesty', () => {
   it('only states owner-supplied facts as non-TODO credibility values', () => {
-    expect(profile.credibility.yearsExperience).toBe(4);
+    // No years-of-experience figure: only counts that can be checked in the repository.
+    expect(profile.credibility.stats.map((s) => s.key)).toEqual(['commits', 'tests']);
     expect(loadProfile(profile).todos).toEqual([]);
     // Not stated until something actually launches.
     expect(profile.credibility.shippedProjects).toBeUndefined();
-    expect(profile.work.projects.every((p) => p.status !== 'shipped')).toBe(true);
+    // Veldrune is launched (owner-confirmed); nothing else is marked live.
+    expect(profile.work.projects.filter((p) => p.status === 'shipped').map((p) => p.id)).toEqual([
+      'veldrune',
+    ]);
   });
 });

@@ -289,17 +289,6 @@ html:not(.js) .site-nav__list {
   }
 }
 
-/* Theme toggle: show the icon of the theme you would switch to. */
-.theme-toggle__sun,
-.theme-toggle__moon {
-  display: none;
-}
-
-:root[data-theme='dark'] .theme-toggle__sun,
-:root[data-theme='light'] .theme-toggle__moon {
-  display: grid;
-}
-
 html:not(.js) .theme-toggle {
   display: none;
 }
@@ -594,6 +583,17 @@ html:not(.js) .theme-toggle {
   font-size: var(--text-2xl);
   font-weight: 700;
   line-height: 1;
+}
+
+/* Counting figures keep their final width, so nothing beside them moves as they count up. */
+.cred__value[data-count] {
+  min-width: calc(var(--digits, 1) * 1ch);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A lower bound: the plus stays put while the figure counts up. */
+.cred__value--plus::after {
+  content: '+';
 }
 
 .cred__unit,

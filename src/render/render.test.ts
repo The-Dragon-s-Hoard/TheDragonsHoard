@@ -233,7 +233,8 @@ describe('brand logo', () => {
     const counter = doc.querySelector('[data-count]');
     expect(counter?.getAttribute('aria-hidden')).toBe('true');
     expect(counter?.nextElementSibling?.classList.contains('sr-only')).toBe(true);
-    expect(counter?.nextElementSibling?.textContent).toBe(counter?.textContent);
+    expect(counter?.nextElementSibling?.textContent).toBe(`${counter?.textContent}+`);
+    expect(counter?.classList.contains('cred__value--plus')).toBe(true);
   });
 
   it('serves the hero logo to desktop only, with dimensions and real alt text', () => {
@@ -415,6 +416,18 @@ describe('circuit theme', () => {
       'true',
     );
     expect(footer?.querySelector('.site-footer__mark img')?.getAttribute('alt')).toBe('');
+  });
+
+  it('links Veldrune to the live app, announcing the new tab in both places', () => {
+    const links = [
+      ...doc.querySelectorAll<HTMLAnchorElement>('a[href="https://www.veldruneapp.com"]'),
+    ];
+    expect(links).toHaveLength(2); // the card and its case-study dialog
+    for (const link of links) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toContain('noopener');
+      expect(link.querySelector('.sr-only')?.textContent).toBe('(opens in a new tab)');
+    }
   });
 
   it('gives project cards and the email card a hidden current ring', () => {

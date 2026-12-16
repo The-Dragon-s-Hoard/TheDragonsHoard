@@ -84,7 +84,12 @@ export const profile: Profile = {
   },
 
   credibility: {
-    yearsExperience: 4,
+    // Lower bounds from the Veldrune repository (December 2026): `git rev-list --count HEAD`
+    // and the Vitest suite. Raise them as the project grows; never round up past the real count.
+    stats: [
+      { key: 'commits', label: 'Commits on Veldrune', value: 350, atLeast: true },
+      { key: 'tests', label: 'Automated tests', value: 750, atLeast: true },
+    ],
     // shippedProjects is left out until something launches; add e.g. `shippedProjects: 1,`.
     coreTechnologies: [
       'TypeScript',
@@ -114,7 +119,7 @@ export const profile: Profile = {
     intro:
       'What I am building now, solo and end to end: from the database schema and its security ' +
       'rules to the interface and the CI pipeline. Status labels are literal: nothing is ' +
-      'marked shipped until it is.',
+      'marked live until it is.',
     projects: [
       {
         id: 'veldrune',
@@ -137,7 +142,9 @@ export const profile: Profile = {
           'Playwright',
           'Vercel',
         ],
-        status: 'in-progress',
+        // Launched at veldruneapp.com (confirmed by the owner, December 2026).
+        status: 'shipped',
+        link: { href: 'https://www.veldruneapp.com', label: 'Visit Veldrune' },
         // Captured from Veldrune's sample-data mode (no real household data).
         image: {
           src: '/work/veldrune-1280.webp',
@@ -165,8 +172,8 @@ export const profile: Profile = {
           'and weather lookups against outside services such as Kroger, USDA FoodData Central, ' +
           'and the National Weather Service.',
         outcome:
-          'In active development, with more than 350 commits since November 2026. Working ' +
-          'today: a shared calendar with two-way Google Calendar sync, shopping list, pantry, ' +
+          'Live at veldruneapp.com and still in active development, with more than 350 ' +
+          'commits since November 2026. Working today: a shared calendar with two-way Google Calendar sync, shopping list, pantry, ' +
           'recipe book, meal plan, chores, pets, garden, budget, and messages. Behind it: more ' +
           'than 750 unit tests, more than 150 database migrations, and CI that type-checks, ' +
           'lints, tests, audits, and builds on every push, plus a browser check of every page at ' +

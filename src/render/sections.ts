@@ -1,10 +1,10 @@
 import { html, type SafeHtml } from '../lib/html.ts';
 import {
-  isTodo,
   type Profile,
   type Project,
   type ProjectStatus,
   type ResponsiveImage,
+  type Stat,
 } from '../content/types.ts';
 import { perchedDragon } from './dragons.ts';
 import { EMBLEM_ORDER, emblem, STEP_EMBLEM_ORDER } from './emblems.ts';
@@ -19,7 +19,7 @@ export const NAV_ITEMS = [
 ] as const;
 
 const STATUS_LABEL: Record<ProjectStatus, string> = {
-  shipped: 'Shipped',
+  shipped: 'Live',
   'in-progress': 'In progress',
   concept: 'Concept',
 };
@@ -122,9 +122,15 @@ export function renderHeader(p: Profile): SafeHtml {
           <span class="status__long">${a.open ? a.openLabel : a.closedLabel}</span>
         </a>
 
-        <button class="theme-toggle icon-btn" type="button" aria-label="Toggle color theme">
-          <span class="theme-toggle__sun">${icons.sun}</span>
-          <span class="theme-toggle__moon">${icons.moon}</span>
+        <button class="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span class="theme-toggle__track" aria-hidden="true">
+            <span class="theme-toggle__end theme-toggle__end--sun">${icons.sun}</span>
+            <span class="theme-toggle__end theme-toggle__end--moon">${icons.moon}</span>
+            <span class="theme-toggle__knob">
+              <span class="theme-toggle__sun">${icons.sun}</span>
+              <span class="theme-toggle__moon">${icons.moon}</span>
+            </span>
+          </span>
         </button>
       </div>
     </header>
@@ -156,6 +162,11 @@ function heroLogo(p: Profile): SafeHtml {
   </div>`;
 }
 
+/** A stat as text: "350+", or "4 years". */
+function statText(stat: Stat): string {
+  return `${stat.value}${stat.atLeast ? '+' : ''}${stat.unit ? ` ${stat.unit}` : ''}`;
+}
+
 /** Desktop-only "engineer.ts" panel built from real profile facts. Decorative duplicate → aria-hidden. */
 function heroCode(p: Profile): SafeHtml {
   const { person, credibility, availability } = p;
@@ -165,8 +176,8 @@ function heroCode(p: Profile): SafeHtml {
     ['focus', 'full-stack'],
     ['based', person.location],
   ];
-  if (!isTodo(credibility.yearsExperience)) {
-    lines.push(['experience', `${credibility.yearsExperience} years`]);
+  for (const stat of credibility.stats) {
+    lines.push([stat.key, statText(stat)]);
   }
   lines.push(['status', availability.open ? 'available' : 'booked']);
   return html`<div class="hero__art" data-enter="3" aria-hidden="true">
@@ -248,23 +259,22 @@ export function renderCredibility(p: Profile, opts: RenderOptions): SafeHtml {
       <div class="container cred__bar" data-spot>
         <h2 class="sr-only" id="cred-title">At a glance</h2>
         <dl class="cred__list">
-          ${
-            present(c.yearsExperience, opts)
-              ? html`<div class="cred__item reveal">
-                  <dt>Professional experience</dt>
-                  <dd>
-                    ${maybe(
-                      c.yearsExperience,
-                      opts,
-                      (y) =>
-                        html`<span class="cred__value" data-count="${y}" aria-hidden="true">${y}</span
-                        ><span class="sr-only">${y}</span>
-                          <span class="cred__unit">${y === 1 ? 'year' : 'years'}</span>`,
-                    )}
-                  </dd>
-                </div>`
-              : ''
-          }
+          ${c.stats.map(
+            (stat) =>
+              html`<div class="cred__item reveal">
+                <dt>${stat.label}</dt>
+                <dd>
+                  <span
+                    class="cred__value${stat.atLeast ? ' cred__value--plus' : ''}"
+                    data-count="${stat.value}"
+                    style="--digits: ${String(stat.value).length}"
+                    aria-hidden="true"
+                    >${stat.value}</span
+                  ><span class="sr-only">${stat.atLeast ? `${stat.value}+` : stat.value}</span>
+                  ${stat.unit ? html`<span class="cred__unit">${stat.unit}</span>` : ''}
+                </dd>
+              </div>`,
+          )}
           ${
             c.shippedProjects !== undefined && present(c.shippedProjects, opts)
               ? html`<div class="cred__item reveal">
@@ -523,6 +533,11 @@ export function renderProjectDialog(project: Project, opts: RenderOptions): Safe
                   ${linkAttrs(project.link.href)}
                 >
                   ${project.link.label} ${icons.arrowUpRight}
+                  ${
+                    external(project.link.href)
+                      ? html`<span class="sr-only">(opens in a new tab)</span>`
+                      : ''
+                  }
                 </a>
               </div>`
             : ''

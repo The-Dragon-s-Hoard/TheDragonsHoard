@@ -93,10 +93,14 @@ export function validateProfile(p: Profile): string[] {
     problems.push('hero.builds should have 3 or 4 entries');
   }
 
-  const years = p.credibility.yearsExperience;
-  if (!isTodo(years) && (!Number.isInteger(years) || years < 0)) {
-    problems.push('credibility.yearsExperience must be a non-negative whole number');
-  }
+  p.credibility.stats.forEach((stat, i) => {
+    if (!Number.isInteger(stat.value) || stat.value < 0) {
+      problems.push(`credibility.stats[${i}].value must be a non-negative whole number`);
+    }
+    if (!/^[a-z][a-zA-Z0-9]*$/.test(stat.key)) {
+      problems.push(`credibility.stats[${i}].key must be a plain identifier`);
+    }
+  });
   const shipped = p.credibility.shippedProjects;
   if (shipped !== undefined && !isTodo(shipped) && (!Number.isInteger(shipped) || shipped < 0)) {
     problems.push('credibility.shippedProjects must be a non-negative whole number');
