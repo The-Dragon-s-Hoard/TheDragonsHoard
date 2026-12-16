@@ -127,10 +127,10 @@ test('mobile menu opens, traps focus, and closes with Escape', async ({ page }) 
 });
 
 test('case study dialog opens from a card and returns focus on Escape', async ({ page }) => {
-  const opener = page.getByRole('button', { name: /case study: household command center/i });
+  const opener = page.getByRole('button', { name: /case study: veldrune/i });
   await opener.focus();
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Household Command Center' });
+  const dialog = page.getByRole('dialog', { name: 'Veldrune' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Problem' })).toBeVisible();
   await expect(dialog).not.toContainText('TODO');

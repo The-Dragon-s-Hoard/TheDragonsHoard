@@ -51,18 +51,21 @@ need to touch markup to change text.
 - **Availability badge:** set `availability.open` to `true` or `false`.
 - **Projects:** add, remove or reorder entries in `work.projects`. `status` is `'shipped'`,
   `'in-progress'` or `'concept'`. `link` and `image` are optional.
-- **Project screenshots:** export two widths (for example 800 and 1600 px wide) into
-  `public/work/`, then add an image to the project:
+- **Project screenshots:** export a few widths at the card's 16:7 shape into `public/work/`,
+  then add an image to the project. Veldrune's is the working example:
 
   ```ts
   image: {
-    src: '/work/hcc-800.webp',
-    srcset: { 800: '/work/hcc-800.webp', 1600: '/work/hcc-1600.webp' },
-    alt: 'Household Command Center weekly overview on a phone',
-    width: 800,
-    height: 350,
+    src: '/work/veldrune-1280.webp',
+    srcset: { 640: '/work/veldrune-640.webp', 1280: '/work/veldrune-1280.webp' },
+    alt: 'Veldrune’s Overview page in dark mode: …',
+    width: 1280,
+    height: 560,
   },
   ```
+
+  Projects without an image show a monogram tile instead. Only add a screenshot once a
+  project is far enough along to show.
 
   The card renders it with `srcset`, `sizes`, explicit dimensions and `loading="lazy"`.
 

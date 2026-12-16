@@ -108,22 +108,40 @@ export const profile: Profile = {
       'to interface. Status labels are literal: nothing is marked shipped until it is.',
     projects: [
       {
-        id: 'household-command-center',
-        title: 'Household Command Center',
-        summary:
-          'A household management platform for families that run more than one household structure.',
+        id: 'veldrune',
+        title: 'Veldrune',
+        summary: 'A household command center for families, roommates, and multigenerational homes.',
         role: 'Solo build — product, design, frontend, and backend',
-        stack: ['Next.js', 'React', 'Supabase'],
+        stack: ['React', 'TypeScript', 'Vite', 'TanStack Query', 'Radix UI', 'Supabase', 'Vercel'],
         status: 'in-progress',
+        link: { href: 'https://github.com/The-Dragon-s-Hoard/veldrune', label: 'View code' },
+        // Captured from Veldrune's sample-data mode (no real household data).
+        image: {
+          src: '/work/veldrune-1280.webp',
+          srcset: {
+            640: '/work/veldrune-640.webp',
+            960: '/work/veldrune-960.webp',
+            1280: '/work/veldrune-1280.webp',
+            1920: '/work/veldrune-1920.webp',
+          },
+          alt: 'Veldrune’s Overview page in dark mode: today’s date, a household setup checklist, and tabs for the calendar, shopping, kitchen, chores, pets, health, garden, and budget.',
+          width: 1280,
+          height: 560,
+        },
         problem:
           'Household logistics — chores, schedules, bills, documents — tend to live across group ' +
           'chats, spreadsheets, and one person’s memory. That gets worse when a family spans more ' +
           'than one household structure, because most tools assume there is exactly one.',
         approach:
-          'Responsive web first, so it works on every device from day one, built solo end to end. ' +
-          'The data model treats multiple household structures as the normal case rather than an ' +
-          'add-on, so shared data and permissions stay correct as a family’s setup changes.',
-        outcome: 'In active development as a solo build. Not released yet.',
+          'A web app that installs to a phone’s home screen, works offline for reading and ' +
+          'shopping, and sends phone notifications. Everyone in the home gets a role, with their ' +
+          'own login or managed by someone who has one. Row-level security on every database ' +
+          'table is the real permission check, so shared data stays correct as a household’s ' +
+          'setup changes.',
+        outcome:
+          'In active development as a solo build. Working today: a shared calendar with Google ' +
+          'Calendar sync, shopping list, pantry, recipe book, meal plan, chores, pets, garden, ' +
+          'budget, and messages.',
       },
       {
         id: 'nosh-off',
