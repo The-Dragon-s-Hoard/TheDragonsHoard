@@ -166,6 +166,48 @@ describe('project images', () => {
   });
 });
 
+describe('case-study screenshots', () => {
+  const doc = parse(renderBody(profile, prod).value);
+  const dialog = doc.getElementById('project-veldrune');
+  const shots = [...(dialog?.querySelectorAll('ul.shots .shot') ?? [])];
+
+  it('renders every gallery image with dimensions, lazy loading, alt text and a caption', () => {
+    const gallery = profile.work.projects.find((p) => p.id === 'veldrune')?.gallery ?? [];
+    expect(gallery.length).toBeGreaterThan(0);
+    expect(shots).toHaveLength(gallery.length);
+    shots.forEach((shot, i) => {
+      const img = shot.querySelector('img');
+      expect(img?.getAttribute('width')).toBe(String(gallery[i]?.width));
+      expect(img?.getAttribute('height')).toBe(String(gallery[i]?.height));
+      expect(img?.getAttribute('loading')).toBe('lazy');
+      expect(img?.getAttribute('alt')).toBe(gallery[i]?.alt);
+      expect(shot.querySelector('figcaption')?.textContent?.trim()).toBe(gallery[i]?.caption);
+    });
+    // Portrait shots lay out as phone screens; the first landscape shot leads.
+    expect(shots[0]?.classList.contains('shot--lead')).toBe(true);
+    expect(shots.filter((s) => s.classList.contains('shot--tall'))).toHaveLength(
+      gallery.filter((g) => g.height > g.width).length,
+    );
+  });
+
+  it('opens screenshots in a viewer on the page, never a new tab', () => {
+    expect(dialog?.querySelector('ul.shots a')).toBeNull();
+    const buttons = [...(dialog?.querySelectorAll('ul.shots button') ?? [])];
+    expect(buttons.map((b) => b.getAttribute('data-index'))).toEqual(
+      shots.map((_, i) => String(i)),
+    );
+    const viewer = doc.getElementById('project-veldrune-viewer');
+    expect(viewer?.tagName).toBe('DIALOG');
+    // Nested in the case study, so closing it returns there.
+    expect(viewer?.parentElement).toBe(dialog);
+    expect(buttons.every((b) => b.getAttribute('data-viewer-open') === viewer?.id)).toBe(true);
+    expect(viewer?.querySelector('[data-viewer-close] .sr-only')?.textContent).toBe(
+      'Close screenshot',
+    );
+    expect(viewer?.querySelectorAll('[data-viewer-step]')).toHaveLength(2);
+  });
+});
+
 describe('SEO', () => {
   it('builds a Person JSON-LD with sameAs and knowsAbout', () => {
     const ld = personJsonLd(profile);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collectTodos, isEmail, loadProfile, ProfileError, validateProfile } from './load.ts';
+import { floorTo, monthYear, moreThan, veldrune } from './figures.ts';
 import { profile } from './profile.ts';
 import { isTodo, todo, type Profile } from './types.ts';
 
@@ -49,6 +50,18 @@ describe('validateProfile', () => {
     const problems = validateProfile(p);
     expect(problems).toContain('person.email is not a valid email address');
     expect(problems).toContain('site.url must not end with a slash');
+  });
+
+  it('flags a gallery screenshot without a caption or alt text', () => {
+    const p = clone();
+    const [first] = p.work.projects;
+    if (!first) throw new Error('fixture needs a project');
+    first.gallery = [
+      { src: '/a.webp', srcset: { 400: '/a.webp' }, alt: ' ', caption: '', width: 4, height: 3 },
+    ];
+    const problems = validateProfile(p);
+    expect(problems).toContain('work.projects[0].gallery[0].alt must describe the image');
+    expect(problems).toContain('work.projects[0].gallery[0].caption must not be empty');
   });
 
   it('flags duplicate and malformed project ids', () => {
@@ -145,5 +158,29 @@ describe('content honesty', () => {
     expect(profile.work.projects.filter((p) => p.status === 'shipped').map((p) => p.id)).toEqual([
       'veldrune',
     ]);
+  });
+});
+
+describe('Veldrune figures', () => {
+  it('rounds down, never up', () => {
+    expect(floorTo(366, 50)).toBe(350);
+    expect(moreThan(366, 50)).toBe(350);
+    // "More than 350" would be false at exactly 350.
+    expect(moreThan(350, 50)).toBe(300);
+    expect(moreThan(152, 10)).toBe(150);
+    expect(monthYear('2026-11-22')).toBe('November 2026');
+  });
+
+  it('drives the stats and the case-study copy', () => {
+    const stat = (key: string) => profile.credibility.stats.find((s) => s.key === key)?.value;
+    expect(stat('commits')).toBe(floorTo(veldrune.commits, 50));
+    expect(stat('tests')).toBe(floorTo(veldrune.tests, 50));
+    const project = profile.work.projects.find((p) => p.id === 'veldrune');
+    expect(project?.summary).toContain(`${veldrune.featureAreas} feature areas`);
+    expect(project?.approach).toContain(`${veldrune.edgeFunctions} Edge Functions`);
+    expect(project?.outcome).toContain(
+      `more than ${moreThan(veldrune.commits, 50)} commits since ${monthYear(veldrune.firstCommit)}`,
+    );
+    expect(project?.outcome).toContain(`more than ${moreThan(veldrune.tests, 50)} unit tests`);
   });
 });

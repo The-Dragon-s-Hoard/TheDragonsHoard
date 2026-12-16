@@ -1,0 +1,10 @@
+{
+  "measuredAt": "2026-12-16",
+  "commits": 366,
+  "firstCommit": "2026-11-22",
+  "tests": 768,
+  "testFiles": 94,
+  "migrations": 152,
+  "edgeFunctions": 19,
+  "featureAreas": 28
+}

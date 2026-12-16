@@ -123,6 +123,10 @@ export function validateProfile(p: Profile): string[] {
       problems.push(`${at}.link.href must be a URL or a path starting with /`);
     }
     if (project.image) problems.push(...validateImage(project.image, `${at}.image`));
+    project.gallery?.forEach((shot, j) => {
+      problems.push(...validateImage(shot, `${at}.gallery[${j}]`));
+      required(shot.caption, `${at}.gallery[${j}].caption`);
+    });
   });
 
   const pillars = p.capabilities.items.length;

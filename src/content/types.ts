@@ -42,6 +42,12 @@ export interface ResponsiveImage {
 
 export type ProjectImage = ResponsiveImage;
 
+/** A screenshot in a case study. Portrait images (height > width) lay out as phone screens. */
+export interface GalleryImage extends ResponsiveImage {
+  /** One short line shown under the screenshot. */
+  caption: string;
+}
+
 export interface Project {
   /** Stable, URL-safe id. Used for the detail dialog id. */
   id: string;
@@ -53,6 +59,8 @@ export interface Project {
   /** Optional public link (live site, repo, or write-up). */
   link?: { href: string; label: string };
   image?: ProjectImage;
+  /** Extra screenshots shown in the case-study dialog. */
+  gallery?: GalleryImage[];
   problem: Maybe<string>;
   approach: Maybe<string>;
   outcome: Maybe<string>;

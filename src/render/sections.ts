@@ -457,6 +457,92 @@ export function renderProjectCard(
   `;
 }
 
+/**
+ * Case-study screenshots. Portrait shots are phone screens; on wider screens the first
+ * landscape shot spans two columns and a phone shot runs down the side (styles/components.css).
+ * Each opens in the project's screenshot viewer (features/viewer.ts), which stays on the page.
+ */
+function projectGallery(project: Project): SafeHtml | '' {
+  const shots = project.gallery ?? [];
+  if (shots.length === 0) return '';
+  const viewerId = `project-${project.id}-viewer`;
+  let wide = 0;
+  return html`<section class="dialog__section">
+    <h4>Screens</h4>
+    <ul class="shots" role="list" data-shots="${viewerId}">
+      ${shots.map((shot, index) => {
+        const tall = shot.height > shot.width;
+        const lead = !tall && wide++ === 0;
+        const sizes = tall
+          ? '(min-width: 640px) 170px, 70vw'
+          : lead
+            ? '(min-width: 640px) 440px, 88vw'
+            : '(min-width: 640px) 215px, 88vw';
+        return html`<li class="shot${tall ? ' shot--tall' : lead ? ' shot--lead' : ''}">
+          <figure>
+            <button
+              class="shot__frame"
+              type="button"
+              data-viewer-open="${viewerId}"
+              data-index="${index}"
+              aria-haspopup="dialog"
+            >
+              <img
+                src="${shot.src}"
+                srcset="${srcsetOf(shot)}"
+                sizes="${sizes}"
+                width="${shot.width}"
+                height="${shot.height}"
+                alt="${shot.alt}"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="sr-only">(enlarge)</span>
+            </button>
+            <figcaption>${shot.caption}</figcaption>
+          </figure>
+        </li>`;
+      })}
+    </ul>
+  </section>`;
+}
+
+/**
+ * A full-screen viewer for a project's screenshots, nested in its case-study dialog so
+ * Escape or Close returns to the case study. features/viewer.ts fills in the image.
+ */
+function projectViewer(project: Project): SafeHtml | '' {
+  const count = project.gallery?.length ?? 0;
+  if (count === 0) return '';
+  const id = `project-${project.id}-viewer`;
+  return html`<dialog class="viewer" id="${id}" aria-label="${project.title} screens">
+    <div class="viewer__bar">
+      <p class="viewer__count" aria-live="polite">
+        <span data-viewer-index>1</span> of ${String(count)}
+      </p>
+      <button class="icon-btn viewer__close" type="button" data-viewer-close>
+        ${icons.close}<span class="sr-only">Close screenshot</span>
+      </button>
+    </div>
+    <figure class="viewer__figure">
+      <img data-viewer-img alt="" sizes="100vw" decoding="async" />
+      <figcaption data-viewer-caption></figcaption>
+    </figure>
+    ${
+      count > 1
+        ? html`<div class="viewer__nav">
+            <button class="icon-btn viewer__step viewer__step--prev" type="button" data-viewer-step="-1">
+              ${icons.arrowRight}<span class="sr-only">Previous screenshot</span>
+            </button>
+            <button class="icon-btn viewer__step" type="button" data-viewer-step="1">
+              ${icons.arrowRight}<span class="sr-only">Next screenshot</span>
+            </button>
+          </div>`
+        : ''
+    }
+  </dialog>`;
+}
+
 export function renderProjectDialog(project: Project, opts: RenderOptions): SafeHtml {
   const id = `project-${project.id}`;
   const parts = [
@@ -522,6 +608,7 @@ export function renderProjectDialog(project: Project, opts: RenderOptions): Safe
                     </section>`,
                 )
           }
+          ${projectGallery(project)}
         </div>
 
         ${
@@ -543,6 +630,7 @@ export function renderProjectDialog(project: Project, opts: RenderOptions): Safe
             : ''
         }
       </div>
+      ${projectViewer(project)}
     </dialog>
   `;
 }

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Personal developer website for Philip R. McDavid-Hodder",
   "scripts": {
+    "prebuild": "node scripts/veldrune-figures.ts",
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "preview": "vite preview",
@@ -14,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "qa:visual": "node scripts/visual-check.ts",
-    "brand": "node scripts/generate-brand.ts"
+    "brand": "node scripts/generate-brand.ts",
+    "figures": "node scripts/veldrune-figures.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

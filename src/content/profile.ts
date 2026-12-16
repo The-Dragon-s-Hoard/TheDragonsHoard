@@ -9,6 +9,7 @@
  *  • Only state facts you can back up. Recruiters and clients do check.
  *  • After editing, the dev server restarts and reloads automatically.
  */
+import { floorTo, monthYear, moreThan, veldrune } from './figures.ts';
 import type { Profile } from './types.ts';
 
 export const profile: Profile = {
@@ -84,11 +85,16 @@ export const profile: Profile = {
   },
 
   credibility: {
-    // Lower bounds from the Veldrune repository (December 2026): `git rev-list --count HEAD`
-    // and the Vitest suite. Raise them as the project grows; never round up past the real count.
+    // Lower bounds, rounded down from the figures measured in the Veldrune repository
+    // (content/veldrune-figures.json, refreshed before every build).
     stats: [
-      { key: 'commits', label: 'Commits on Veldrune', value: 350, atLeast: true },
-      { key: 'tests', label: 'Automated tests', value: 750, atLeast: true },
+      {
+        key: 'commits',
+        label: 'Commits on Veldrune',
+        value: floorTo(veldrune.commits, 50),
+        atLeast: true,
+      },
+      { key: 'tests', label: 'Automated tests', value: floorTo(veldrune.tests, 50), atLeast: true },
     ],
     // shippedProjects is left out until something launches; add e.g. `shippedProjects: 1,`.
     coreTechnologies: [
@@ -126,9 +132,9 @@ export const profile: Profile = {
         title: 'Veldrune',
         summary:
           'A household command center for families, roommates, and multigenerational homes: ' +
-          '28 feature areas, designed, built, and tested solo.',
+          `${veldrune.featureAreas} feature areas, designed, built, and tested solo.`,
         role: 'Solo build — product, design, frontend, backend, and infrastructure',
-        // Figures below are lower bounds taken from the Veldrune repository (December 2026).
+        // Figures below come from content/veldrune-figures.json, measured from the repository.
         stack: [
           'React 19',
           'TypeScript',
@@ -158,6 +164,59 @@ export const profile: Profile = {
           width: 1280,
           height: 560,
         },
+        // Also from sample-data mode, cropped below the app header.
+        gallery: [
+          {
+            src: '/work/veldrune-meals-1280.webp',
+            srcset: {
+              640: '/work/veldrune-meals-640.webp',
+              960: '/work/veldrune-meals-960.webp',
+              1280: '/work/veldrune-meals-1280.webp',
+              1920: '/work/veldrune-meals-1920.webp',
+            },
+            alt: 'Veldrune’s Kitchen page on the Suggested meals tab: a weekly meal plan with average calories, protein, and sodium, buttons to suggest the week or shop for it, and a card for each day.',
+            caption: 'Meal plan: the week’s meals, nutrition per day, and a button to shop for it.',
+            width: 1280,
+            height: 720,
+          },
+          {
+            src: '/work/veldrune-shopping-1280.webp',
+            srcset: {
+              640: '/work/veldrune-shopping-640.webp',
+              960: '/work/veldrune-shopping-960.webp',
+              1280: '/work/veldrune-shopping-1280.webp',
+              1920: '/work/veldrune-shopping-1920.webp',
+            },
+            alt: 'Veldrune’s Shopping page: tabs for the list, offers, stores, deals, weekly ad, spending, and rewards, a running total, and a form to add an item by typing or by voice.',
+            caption: 'Shopping list: running totals, a chosen store, and voice entry.',
+            width: 1280,
+            height: 720,
+          },
+          {
+            src: '/work/veldrune-budget-1280.webp',
+            srcset: {
+              640: '/work/veldrune-budget-640.webp',
+              960: '/work/veldrune-budget-960.webp',
+              1280: '/work/veldrune-budget-1280.webp',
+              1920: '/work/veldrune-budget-1920.webp',
+            },
+            alt: 'Veldrune’s Budget page for December 2026: totals due, paid, and each person’s share, a past-due notice, and a table splitting the rent between two people.',
+            caption: 'Budget: monthly bills, who pays what, and who owes whom.',
+            width: 1280,
+            height: 720,
+          },
+          {
+            src: '/work/veldrune-chores-phone-780.webp',
+            srcset: {
+              390: '/work/veldrune-chores-phone-390.webp',
+              780: '/work/veldrune-chores-phone-780.webp',
+            },
+            alt: 'Veldrune’s Chores page on a phone: this week’s chores, quick buttons to push a chore to someone, and the bottom tab bar for Overview, Calendar, Shopping, Kitchen, and More.',
+            caption: 'Chores on a phone, with the bottom tab bar.',
+            width: 390,
+            height: 844,
+          },
+        ],
         problem:
           'Household logistics — chores, schedules, bills, documents — tend to live across group ' +
           'chats, spreadsheets, and one person’s memory. That gets worse when a family spans more ' +
@@ -167,15 +226,18 @@ export const profile: Profile = {
           'shopping, and sends phone notifications. Everyone in the home gets a role, with their ' +
           'own login or managed by someone who has one. Row-level security on every database ' +
           'table is the real permission check, with its own SQL test suite, so shared data stays ' +
-          'correct as a household’s setup changes. Nineteen Edge Functions do the server work: ' +
+          'correct as a household’s setup changes. ' +
+          `Its ${veldrune.edgeFunctions} Edge Functions do the server work: ` +
           'two-way Google Calendar sync, push notifications, recipe import, and price, nutrition, ' +
           'and weather lookups against outside services such as Kroger, USDA FoodData Central, ' +
           'and the National Weather Service.',
         outcome:
-          'Live at veldruneapp.com and still in active development, with more than 350 ' +
-          'commits since November 2026. Working today: a shared calendar with two-way Google Calendar sync, shopping list, pantry, ' +
+          'Live at veldruneapp.com and still in active development, with more than ' +
+          `${moreThan(veldrune.commits, 50)} commits since ${monthYear(veldrune.firstCommit)}. ` +
+          'Working today: a shared calendar with two-way Google Calendar sync, shopping list, pantry, ' +
           'recipe book, meal plan, chores, pets, garden, budget, and messages. Behind it: more ' +
-          'than 750 unit tests, more than 150 database migrations, and CI that type-checks, ' +
+          `than ${moreThan(veldrune.tests, 50)} unit tests, more than ` +
+          `${moreThan(veldrune.migrations, 10)} database migrations, and CI that type-checks, ` +
           'lints, tests, audits, and builds on every push, plus a browser check of every page at ' +
           'phone, tablet, and desktop widths with an axe-core accessibility scan.',
       },

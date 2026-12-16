@@ -490,6 +490,197 @@ html:not(.js) .dialog[open] {
   color: var(--color-text-muted);
 }
 
+/* Case-study screenshots. Width and height attributes reserve each image's box, so
+   nothing shifts as they load. On wider screens the lead shot spans two columns and a
+   phone shot runs down the side, its image filling whatever height the rows give it. */
+ul.shots {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.shot {
+  display: grid;
+}
+
+.shot figure {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.shot__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  cursor: zoom-in;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.shot__frame:hover {
+  border-color: var(--color-accent);
+}
+
+.shot__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shot figcaption {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.shot--tall {
+  justify-self: center;
+  width: min(100%, 16rem);
+}
+
+@media (min-width: 640px) {
+  ul.shots {
+    grid-template-columns: 1fr 1fr 1.05fr;
+    grid-auto-flow: dense;
+  }
+
+  .shot--lead {
+    grid-column: 1 / 3;
+  }
+
+  .shot--tall {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    width: auto;
+    justify-self: stretch;
+  }
+
+  .shot--tall figure {
+    grid-template-rows: 1fr auto;
+    align-content: stretch;
+  }
+
+  .shot--tall .shot__frame {
+    min-height: 0;
+  }
+
+  .shot--tall .shot__frame img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+}
+
+/* Screenshot viewer: a full-screen dialog over the case study. The dialog element itself
+   is the grid, so a click on any empty area lands on it and closes the viewer. */
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 0;
+  background: transparent;
+  /* The backdrop is dark in both themes, so the viewer's own text is always light. */
+  --viewer-text: rgb(236 242 236);
+  --viewer-muted: rgb(236 242 236 / 0.74);
+  color: var(--viewer-text);
+  overscroll-behavior: contain;
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  justify-items: center;
+}
+
+.viewer::backdrop {
+  background: rgb(4 10 8 / 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.viewer[open]::backdrop {
+  animation: fade-in var(--dur-slow) var(--ease-out);
+}
+
+.viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: min(100%, 80rem);
+}
+
+.viewer__count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--viewer-muted);
+}
+
+.viewer__figure {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  align-self: center;
+  width: min(100%, 80rem);
+  margin: 0;
+}
+
+/* Room left for the bar, the buttons, the caption and the padding. */
+.viewer__figure img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 14rem);
+  object-fit: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.viewer__figure figcaption {
+  max-width: 60ch;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--viewer-muted);
+}
+
+.viewer__nav {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.viewer .icon-btn {
+  border-color: rgb(236 242 236 / 0.28);
+  background: rgb(236 242 236 / 0.08);
+  color: var(--viewer-text);
+}
+
+.viewer .icon-btn:hover {
+  background: rgb(236 242 236 / 0.16);
+}
+
+.viewer__step--prev svg {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer[open]::backdrop {
+    animation: none;
+  }
+}
+
 /* ── Form controls ──────────────────────────────────── */
 
 .field {
