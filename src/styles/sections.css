@@ -691,8 +691,21 @@ html:not(.js) .theme-toggle {
 }
 
 @media (min-width: 768px) {
+  /* Staggered: the right-hand column sits lower, so the cards step down the page.
+     `translate` keeps the offset separate from the tilt and reveal transforms, and the
+     padding gives the lowered last card its room before the next section. */
   .pillars {
+    --pillar-stagger: clamp(3.5rem, 6vw, 6.5rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* `ul.` to outrank the list reset's padding: 0 (base.css, ul[role='list']). */
+  ul.pillars {
+    padding-bottom: var(--pillar-stagger);
+  }
+
+  .pillar:nth-child(even) {
+    translate: 0 var(--pillar-stagger);
   }
 }
 

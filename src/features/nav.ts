@@ -1,6 +1,7 @@
 import { stagger } from 'motion';
 import { animate } from 'motion/mini';
 import { EASE_OUT, reducedMotion } from './env.ts';
+import { scrollSurely } from './scroll.ts';
 
 const MOBILE_QUERY = '(max-width: 767.98px)';
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -62,17 +63,21 @@ export function initNav(): void {
     }
   });
 
-  // Navigate explicitly when the open menu is used: hiding the menu mid-click can cancel the
-  // browser's own smooth anchor scroll. Focus moves to the section for keyboard users.
+  // Navigate explicitly rather than leave it to the browser's smooth anchor scroll: a busy
+  // browser can abandon that partway, and hiding the open mobile menu mid-click can cancel
+  // it outright. scrollSurely finishes any trip that stalls. Focus moves to the section so
+  // keyboard users continue from there. Without JS, the links are plain anchors.
   menu.addEventListener('click', (event) => {
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
-    if (!link || !isOpen()) return;
+    if (!link) return;
+    if (isOpen()) setOpen(false, false);
     const section = document.getElementById(link.hash.slice(1));
-    setOpen(false, false);
     if (!section) return;
     event.preventDefault();
     history.pushState(null, '', link.hash);
-    section.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    scrollSurely((behavior) => {
+      section.scrollIntoView({ behavior, block: 'start' });
+    });
     section.focus({ preventScroll: true });
   });
 
