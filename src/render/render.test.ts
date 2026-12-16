@@ -363,9 +363,10 @@ describe('dragons', () => {
     const link = doc.querySelector<HTMLAnchorElement>('a.to-top');
     expect(link?.getAttribute('href')).toBe('#top');
     expect(link?.textContent?.trim()).toBe('Back to top');
-    expect(link?.querySelector('svg.to-top__ring')?.getAttribute('aria-hidden')).toBe('true');
-    expect(link?.querySelector('.coin')?.getAttribute('aria-hidden')).toBe('true');
-    expect(link?.querySelectorAll('.coin__face')).toHaveLength(2);
+    const chip = link?.querySelector('svg.to-top__chip');
+    expect(chip?.getAttribute('aria-hidden')).toBe('true');
+    expect(chip?.querySelector('.to-top__progress')?.getAttribute('pathLength')).toBe('100');
+    expect(chip?.querySelectorAll('.to-top__pins line')).toHaveLength(12);
     expect(doc.getElementById('top')).not.toBeNull();
   });
 });
@@ -407,9 +408,20 @@ describe('circuit theme', () => {
     }
   });
 
+  it("signs the footer as The Dragon's Hoard, with decorative board details", () => {
+    const footer = doc.querySelector('footer.site-footer');
+    expect(footer?.querySelector('.site-footer__name')?.textContent).toBe("The Dragon's Hoard");
+    expect(footer?.querySelector(':scope > .site-footer__edge')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    expect(footer?.querySelector('.site-footer__mark img')?.getAttribute('alt')).toBe('');
+  });
+
   it('gives project cards and the email card a hidden current ring', () => {
-    const hosts = doc.querySelectorAll('.card.current-host, .email-card.current-host');
-    expect(hosts.length).toBe(doc.querySelectorAll('article.card').length + 1);
+    const hosts = doc.querySelectorAll(
+      '.card.current-host, .email-card.current-host, .status.current-host',
+    );
+    expect(hosts.length).toBe(doc.querySelectorAll('article.card').length + 2);
     for (const host of hosts) {
       expect(host.querySelector(':scope > .current-ring')?.getAttribute('aria-hidden')).toBe(
         'true',

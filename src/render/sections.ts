@@ -110,7 +110,11 @@ export function renderHeader(p: Profile): SafeHtml {
           ></span>
         </nav>
 
-        <a class="status ${a.open ? 'status--open' : 'status--closed'}" href="#contact">
+        <a
+          class="status current-host ${a.open ? 'status--open' : 'status--closed'}"
+          href="#contact"
+        >
+          <span class="current-ring" aria-hidden="true"></span>
           <span class="status__dot" aria-hidden="true"></span>
           <span class="status__short" aria-hidden="true">
             ${a.open ? a.openShortLabel : a.closedShortLabel}
@@ -574,7 +578,7 @@ export function renderCapabilities(p: Profile): SafeHtml {
     >
       <div class="circuit-field" aria-hidden="true"></div>
       <div class="container grid">
-        <header class="section__head section__head--split reveal">
+        <header class="section__head reveal">
           <p class="eyebrow">Capabilities</p>
           <h2 class="section__title" id="capabilities-title">${p.capabilities.heading}</h2>
           <p class="section__intro">${p.capabilities.intro}</p>
@@ -801,18 +805,20 @@ export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
       </div>
       <div class="container site-footer__inner">
         <div class="site-footer__brand">
-          <img
-            src="${srcFor(p.brand.logo, 96)}"
-            srcset="${srcsetOf(p.brand.logo, [96, 192])}"
-            sizes="40px"
-            width="40"
-            height="${Math.round((40 * p.brand.logo.height) / p.brand.logo.width)}"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
+          <span class="site-footer__mark">
+            <img
+              src="${srcFor(p.brand.logo, 96)}"
+              srcset="${srcsetOf(p.brand.logo, [96, 192])}"
+              sizes="40px"
+              width="40"
+              height="${Math.round((40 * p.brand.logo.height) / p.brand.logo.width)}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
           <div>
-            <p class="site-footer__name">${person.name}</p>
+            <p class="site-footer__name">The Dragon&#39;s Hoard</p>
             <p class="site-footer__copy">${person.title} · © ${opts.year}</p>
           </div>
         </div>
@@ -826,11 +832,12 @@ export function renderFooter(p: Profile, opts: RenderOptions): SafeHtml {
         </ul>
         <p class="site-footer__built">Built with Vite and TypeScript.</p>
       </div>
+      <div class="site-footer__edge" aria-hidden="true"></div>
     </footer>
   `;
 }
 
-// ─── The hoard coin: page loader and back to top ───────────────────────────
+// ─── The hoard coin: page loader ───────────────────────────────────────
 
 /** Depths of the stacked discs that make the coin's edge (faces sit at ±2px). */
 const COIN_EDGE_DEPTHS = [-1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75];
@@ -870,23 +877,44 @@ export function renderLoader(p: Profile): SafeHtml {
  * A plain link to #top (works without JS). Inside, a coin from the hoard turns over as
  * you read while a thin ring fills around it; at the end of the page it lands face up.
  */
+/** Pins along each side of the back-to-top chip, as [x1, y1, x2, y2]. */
+const CHIP_PINS = [18, 28, 38].flatMap((n) => [
+  [n, 3, n, 9],
+  [n, 47, n, 53],
+  [3, n, 9, n],
+  [47, n, 53, n],
+]);
+
+/**
+ * Back to top as a chip on the board (styles/to-top.css, features/to-top.ts). A trace
+ * runs round the chip as you read and a current climbs the arrow's stem; at the end of
+ * the page the pins light. Decorative SVG; the link is named by its visually hidden text.
+ */
 export function renderToTop(): SafeHtml {
+  const stem = 'M28 40V17';
+  const arrow = 'M28 40V17M20.5 24.5 28 17l7.5 7.5';
   return html`<a class="to-top" href="#top" data-to-top>
-    <svg class="to-top__ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <circle class="to-top__track" cx="32" cy="32" r="29" fill="none" stroke-width="1.5" />
-      <circle
-        class="to-top__fill"
-        cx="32"
-        cy="32"
-        r="29"
-        fill="none"
-        stroke-width="2.5"
-        stroke-linecap="round"
+    <svg class="to-top__chip" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+      <g class="to-top__pins">
+        ${CHIP_PINS.map(([x1, y1, x2, y2]) => html`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`)}
+      </g>
+      <rect class="to-top__body" x="9" y="9" width="38" height="38" rx="7" />
+      <rect
+        class="to-top__progress"
+        x="9"
+        y="9"
+        width="38"
+        height="38"
+        rx="7"
         pathLength="100"
-        transform="rotate(-90 32 32)"
       />
+      <path class="to-top__arrow" d="${arrow}" />
+      <path class="to-top__current" d="${stem}" pathLength="1" />
+      <path class="to-top__pulse" d="${arrow}" pathLength="1" />
+      <circle class="to-top__pad" cx="28" cy="40" r="2.6" />
+      <circle class="to-top__pad" cx="20.5" cy="24.5" r="1.8" />
+      <circle class="to-top__pad" cx="35.5" cy="24.5" r="1.8" />
     </svg>
-    ${coin(icons.arrowUp, 'to-top')}
     <span class="sr-only">Back to top</span>
   </a>`;
 }

@@ -755,25 +755,9 @@ html:not(.js) .theme-toggle {
   }
 }
 
-/* Wide screens: heading on the left, intro answering it on the right, then a bento of
-   alternating wide and narrow cards. Wide cards set their emblem beside the text. */
+/* Wide screens: a bento of alternating wide and narrow cards. Wide cards set their emblem
+   beside the text. */
 @media (min-width: 1024px) {
-  .section__head--split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: var(--space-7);
-    align-items: end;
-    max-width: none;
-  }
-
-  .section__head--split .eyebrow {
-    grid-column: 1 / -1;
-  }
-
-  .section__head--split .section__intro {
-    max-width: 30rem;
-    justify-self: end;
-  }
-
   .board {
     grid-column: 1 / -1;
   }
@@ -1176,8 +1160,7 @@ ol.steps {
 /* ── Footer ─────────────────────────────────────────── */
 
 .site-footer {
-  /* Extra room at the end so the floating back-to-top ring never covers the last line. */
-  padding-block: var(--space-7) calc(var(--space-7) + 3.25rem);
+  padding-block: var(--space-7) var(--space-6);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
@@ -1212,6 +1195,8 @@ ol.steps {
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: var(--space-6);
+    /* On one row the last item sits beside the floating back-to-top chip; keep it clear. */
+    padding-right: calc(3.5rem + var(--space-4));
   }
 
   .site-footer__links {

@@ -1,7 +1,8 @@
 /*
- * Back to top: a coin from the hoard (markup in render/sections.ts, coin styles in
- * coin.css, behaviour in features/to-top.ts). Script sets --p (0 → 1, reading
- * progress); the coin turns three times over the page and a thin ring fills around it.
+ * Back to top: a chip on the board (markup in render/sections.ts, behaviour in
+ * features/to-top.ts). Script sets --p (0 → 1, reading progress): a trace runs round the
+ * chip and a current climbs the arrow's stem. At the end of the page the pins light.
+ * Hover sends one pulse up the arrow. Nothing moves on its own.
  */
 
 .to-top {
@@ -12,72 +13,133 @@
   bottom: max(var(--space-5), env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-md);
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    var(--shadow-lg);
-  backdrop-filter: blur(10px) saturate(1.4);
-  perspective: 180px;
   transition:
     opacity var(--dur-slow) var(--ease-out),
     transform var(--dur-slow) var(--spring),
-    visibility 0s linear 0s,
-    border-color var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-base) var(--ease-out);
+    visibility 0s linear 0s;
 }
 
-/* ── Progress ring ─────────────────────────────────── */
-
-.to-top__ring {
-  position: absolute;
-  inset: 0;
+.to-top__chip {
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.28));
 }
 
-.to-top__track {
+/* ── The chip ──────────────────────────────────────── */
+
+.to-top__pins line {
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke var(--dur-slow) var(--ease-out);
+}
+
+.to-top__body {
+  fill: color-mix(in srgb, var(--color-surface) 92%, transparent);
   stroke: var(--color-border);
+  stroke-width: 1.5;
+  transition: stroke var(--dur-base) var(--ease-out);
 }
 
-.to-top__fill {
+/* Reading progress: a trace fills round the chip. */
+.to-top__progress {
+  fill: none;
   stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
   stroke-dasharray: calc(var(--p) * 100) 100;
+  filter: drop-shadow(0 0 2px var(--color-accent-glow));
 }
 
-/* ── The coin turns three times over the page ──────── */
+/* ── The arrow, drawn as a trace ───────────────────── */
 
-.coin--to-top {
-  transform: rotateY(calc(var(--p) * 3turn + var(--flip, 0turn)));
-  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+.to-top__arrow,
+.to-top__current,
+.to-top__pulse {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.to-top__arrow {
+  stroke: var(--color-text-muted);
+}
+
+/* The current climbs the stem as you read. */
+.to-top__current {
+  stroke: var(--color-accent);
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: calc(1 - var(--p));
+}
+
+.to-top__pulse {
+  stroke: var(--color-accent-hover);
+  stroke-width: 2.6;
+  stroke-dasharray: 0.3 1.4;
+  stroke-dashoffset: 0.3;
+  opacity: 0;
+  filter: drop-shadow(0 0 2px var(--color-accent));
+}
+
+.to-top__pad {
+  fill: var(--color-accent);
+}
+
+.to-top__arrow,
+.to-top__current,
+.to-top__pulse,
+.to-top__pad {
+  transition: translate var(--dur-base) var(--spring);
 }
 
 /* ── States ────────────────────────────────────────── */
 
-.to-top:hover {
-  border-color: var(--color-border-strong);
+/* Hover: the arrow lifts and a pulse runs up it, once. */
+.to-top:is(:hover, :focus-visible)
+  :is(.to-top__arrow, .to-top__current, .to-top__pulse, .to-top__pad) {
+  translate: 0 -2px;
 }
 
-/* Hovering flips the coin once more, like a thumb flick. */
-.to-top:hover .coin--to-top {
-  --flip: 1turn;
+.to-top:is(:hover, :focus-visible) .to-top__pulse {
+  animation: to-top-pulse 0.9s var(--ease-out);
 }
 
-.to-top:active .coin--to-top {
-  scale: 0.9;
+.to-top:hover .to-top__body {
+  stroke: var(--color-border-strong);
+}
+
+.to-top:active .to-top__chip {
+  scale: 0.94;
 }
 
 .to-top:focus-visible {
   outline: none;
-  box-shadow: var(--ring), var(--shadow-lg);
+  box-shadow: var(--ring);
 }
 
-/* With JS the coin tracks reading progress and only appears once the hero is behind you. */
+@keyframes to-top-pulse {
+  0% {
+    stroke-dashoffset: 0.3;
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: -1.1;
+    opacity: 0;
+  }
+}
+
+/* With JS the chip tracks reading progress and only appears once the hero is behind you. */
 .js .to-top {
   --p: 0;
 }
@@ -92,30 +154,46 @@
     visibility 0s linear var(--dur-base);
 }
 
-/* At the end of the page the coin lands face up and catches the light. */
-.to-top.is-complete {
-  border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
-  box-shadow:
-    0 0 0 4px var(--color-accent-soft),
-    0 0 24px var(--color-accent-glow),
-    var(--shadow-lg);
+/* At the end of the page the chip powers up: pins and arrow light. */
+.to-top.is-complete .to-top__pins line {
+  stroke: var(--color-accent);
 }
 
-/* ── Reduced motion: face up, still; the ring still tracks ── */
+.to-top.is-complete .to-top__body {
+  stroke: color-mix(in srgb, var(--color-accent) 60%, transparent);
+}
+
+.to-top.is-complete .to-top__arrow {
+  stroke: var(--color-accent-hover);
+}
+
+.to-top.is-complete .to-top__chip {
+  filter: drop-shadow(0 0 10px var(--color-accent-glow)) drop-shadow(0 8px 14px rgb(0 0 0 / 0.28));
+}
+
+/* ── Reduced motion: still; the trace and current still track ── */
 
 @media (prefers-reduced-motion: reduce) {
   .to-top,
-  .coin--to-top {
+  .to-top *,
+  .to-top__chip {
     transition: none !important;
   }
 
-  .coin--to-top,
-  .to-top:hover .coin--to-top,
   .js .to-top:not(.is-visible) {
     transform: none;
   }
 
-  .to-top:active .coin--to-top {
+  .to-top:is(:hover, :focus-visible) .to-top__pulse {
+    animation: none;
+  }
+
+  .to-top:is(:hover, :focus-visible)
+    :is(.to-top__arrow, .to-top__current, .to-top__pulse, .to-top__pad) {
+    translate: none;
+  }
+
+  .to-top:active .to-top__chip {
     scale: none;
   }
 }

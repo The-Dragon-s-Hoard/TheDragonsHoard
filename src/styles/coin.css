@@ -1,6 +1,6 @@
 /*
- * The hoard coin (markup: coin() in render/sections.ts). Shared by the page loader and
- * the back-to-top button; each sets the coin's size and how it turns.
+ * The hoard coin (markup: coin() in render/sections.ts), struck for the page loader,
+ * which sets the coin's size and how it turns.
  */
 
 .coin {

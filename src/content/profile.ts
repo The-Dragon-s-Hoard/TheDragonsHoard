@@ -20,7 +20,7 @@ export const profile: Profile = {
     title: 'Philip R. McDavid-Hodder — Software Engineer',
     description:
       'Philip R. McDavid-Hodder is a full-stack software engineer in Springfield, Tennessee, ' +
-      'taking on freelance web application work.',
+      'building tested, accessible web apps with TypeScript, React, and PostgreSQL.',
     locale: 'en_US',
     ogImage: '/og-image.png',
     ogImageAlt: 'Philip R. McDavid-Hodder, Software Engineer',
@@ -69,14 +69,14 @@ export const profile: Profile = {
   hero: {
     eyebrow: 'Full-stack · Freelance · Springfield, Tennessee',
     valueStatement:
-      'I build full-stack web applications end to end — data model, API, and interface — ' +
-      'and ship them in a state I am willing to put my name on.',
+      'I design, build, and ship full-stack web applications end to end: the data model, the ' +
+      'API, the interface, and the tests and checks that keep all three working.',
     buildsLead: 'I build',
     builds: [
       'full-stack web applications',
-      'APIs and the data models behind them',
-      'responsive interfaces that hold up on any screen',
-      'tools that help small businesses follow through',
+      'secure APIs on PostgreSQL',
+      'accessible interfaces for any screen',
+      'tested features, shipped through CI',
     ],
     // Desktop hero panel: 'code' (an engineer.ts card built from your real details) or
     // 'logo' (the dragon, large). The dragon is always in the header medallion.
@@ -95,24 +95,48 @@ export const profile: Profile = {
       'Supabase / PostgreSQL',
       'React Native',
       'Expo',
+      'Vitest',
+      'Playwright',
     ],
     education: 'Lambda School — Full Stack Web Development',
   },
 
-  focusAreas: ['Full-stack development', 'Web application development'],
+  focusAreas: [
+    'Full-stack development',
+    'Web application development',
+    'API and database design',
+    'Web accessibility',
+    'Automated testing',
+  ],
 
   work: {
     heading: 'Current project',
     intro:
-      'What I am building now: a real problem, worked end to end from schema to interface. ' +
-      'Status labels are literal: nothing is marked shipped until it is.',
+      'What I am building now, solo and end to end: from the database schema and its security ' +
+      'rules to the interface and the CI pipeline. Status labels are literal: nothing is ' +
+      'marked shipped until it is.',
     projects: [
       {
         id: 'veldrune',
         title: 'Veldrune',
-        summary: 'A household command center for families, roommates, and multigenerational homes.',
-        role: 'Solo build — product, design, frontend, and backend',
-        stack: ['React', 'TypeScript', 'Vite', 'TanStack Query', 'Radix UI', 'Supabase', 'Vercel'],
+        summary:
+          'A household command center for families, roommates, and multigenerational homes: ' +
+          '28 feature areas, designed, built, and tested solo.',
+        role: 'Solo build — product, design, frontend, backend, and infrastructure',
+        // Figures below are lower bounds taken from the Veldrune repository (December 2026).
+        stack: [
+          'React 19',
+          'TypeScript',
+          'Vite',
+          'TanStack Query',
+          'Radix UI',
+          'Supabase',
+          'PostgreSQL',
+          'Deno Edge Functions',
+          'Vitest',
+          'Playwright',
+          'Vercel',
+        ],
         status: 'in-progress',
         // Captured from Veldrune's sample-data mode (no real household data).
         image: {
@@ -135,19 +159,25 @@ export const profile: Profile = {
           'A web app that installs to a phone’s home screen, works offline for reading and ' +
           'shopping, and sends phone notifications. Everyone in the home gets a role, with their ' +
           'own login or managed by someone who has one. Row-level security on every database ' +
-          'table is the real permission check, so shared data stays correct as a household’s ' +
-          'setup changes.',
+          'table is the real permission check, with its own SQL test suite, so shared data stays ' +
+          'correct as a household’s setup changes. Nineteen Edge Functions do the server work: ' +
+          'two-way Google Calendar sync, push notifications, recipe import, and price, nutrition, ' +
+          'and weather lookups against outside services such as Kroger, USDA FoodData Central, ' +
+          'and the National Weather Service.',
         outcome:
-          'In active development as a solo build. Working today: a shared calendar with Google ' +
-          'Calendar sync, shopping list, pantry, recipe book, meal plan, chores, pets, garden, ' +
-          'budget, and messages.',
+          'In active development, with more than 350 commits since November 2026. Working ' +
+          'today: a shared calendar with two-way Google Calendar sync, shopping list, pantry, ' +
+          'recipe book, meal plan, chores, pets, garden, budget, and messages. Behind it: more ' +
+          'than 750 unit tests, more than 150 database migrations, and CI that type-checks, ' +
+          'lints, tests, audits, and builds on every push, plus a browser check of every page at ' +
+          'phone, tablet, and desktop widths with an axe-core accessibility scan.',
       },
     ],
   },
 
   capabilities: {
     heading: 'What I do',
-    intro: 'Four areas I own on a project, and how I handle each.',
+    intro: 'Four areas I own on every project, and how each shows up in my own work.',
     items: [
       {
         title: 'Product engineering',
@@ -155,7 +185,8 @@ export const profile: Profile = {
         body:
           'I start from the job the software has to do, not the feature list. Before writing code I ' +
           'want to know who uses it, what they do today instead, and what “working” means in one ' +
-          'sentence. That keeps scope honest and makes trade-offs easy to explain.',
+          'sentence. That keeps scope honest and makes trade-offs easy to explain. On Veldrune, ' +
+          'every feature ships with its decisions written down beside the code.',
       },
       {
         title: 'Frontend architecture',
@@ -163,7 +194,8 @@ export const profile: Profile = {
         body:
           'I keep UI code deliberately boring: typed data at the edges, small pieces with one job, ' +
           'and state that lives in one obvious place. Interfaces are built mobile-first and checked ' +
-          'at real breakpoints, not only at the width of my monitor.',
+          'at real breakpoints, not only at the width of my monitor. In practice: React 19, ' +
+          'TanStack Query for server state, Radix UI primitives, and plain CSS from design tokens.',
       },
       {
         title: 'API and data design',
@@ -171,7 +203,8 @@ export const profile: Profile = {
         body:
           'A data model that does not match reality causes bugs no amount of UI work can fix. I ' +
           'design the schema and API contracts first, name things after the domain, and validate ' +
-          'input at the boundary so the rest of the system can trust what it receives.',
+          'input at the boundary so the rest of the system can trust what it receives. Access ' +
+          'rules live in PostgreSQL itself, as row-level security on every table, and are tested.',
       },
       {
         title: 'Performance and accessibility',
@@ -179,14 +212,18 @@ export const profile: Profile = {
         body:
           'I treat both as requirements, not polish. Semantic HTML, keyboard support, and readable ' +
           'contrast go in with the first commit; page weight and load time get measured before ' +
-          'release rather than after a complaint.',
+          'release rather than after a complaint. Every Veldrune page gets an automated ' +
+          'accessibility scan in light and dark mode, and this site is checked for zero layout ' +
+          'shift at six widths in both themes.',
       },
     ],
   },
 
   approach: {
     heading: 'How I work',
-    intro: 'The same five steps on every engagement, scaled to its size.',
+    intro:
+      'The same five steps on every engagement, scaled to its size: the process behind ' +
+      'Veldrune and this site.',
     steps: [
       {
         title: 'Discover',
@@ -213,15 +250,17 @@ export const profile: Profile = {
         title: 'Verify',
         emblem: 'shield',
         body:
-          'Type checks, linting, and automated tests run on every change. I test on real screen ' +
-          'sizes and with a keyboard, and fix what I find before calling it done.',
+          'Type checks, linting, and automated tests run in CI on every push. I test at real ' +
+          'screen sizes, with a keyboard, and with an automated accessibility scan, and fix what ' +
+          'I find before calling it done.',
       },
       {
         title: 'Ship',
         emblem: 'plane',
         body:
-          'I deploy with a repeatable process, hand over documentation you can actually use, and ' +
-          'stay reachable for the issues that only show up in production.',
+          'I deploy through a repeatable pipeline, hand over documentation you can actually use, ' +
+          'set up error logging and backups, and stay reachable for the issues that only show ' +
+          'up in production.',
       },
     ],
   },
@@ -229,9 +268,9 @@ export const profile: Profile = {
   contact: {
     heading: 'Start a conversation',
     intro:
-      'I take on freelance full-stack work: new builds, features for an existing product, or a ' +
-      'frontend that needs rebuilding. Tell me what you are working on and I will reply with ' +
-      'questions or a next step.',
+      'I take on freelance full-stack work: new products and MVPs, features for an existing ' +
+      'app, or a frontend that needs rebuilding. Tell me what you are working on and I will ' +
+      'reply with questions or a concrete next step.',
     subjectPrefix: 'Project inquiry',
     projectTypes: [
       'New product or MVP',

@@ -193,10 +193,10 @@ test('logo medallion hangs half below the navbar with a top gap', async ({ page 
   expect(m.medalBottom).toBeLessThan(m.eyebrowTop); // never covers the hero text
 });
 
-test('back-to-top coin appears after the hero and returns to the top', async ({ page }) => {
+test('back-to-top chip appears after the hero and returns to the top', async ({ page }) => {
   const toTop = page.getByRole('link', { name: 'Back to top' }).and(page.locator('.to-top'));
   await page.waitForFunction('window.__siteReady === true');
-  // Under heavy load the head safety net can drop .js (no-JS layout: ring always shown).
+  // Under heavy load the head safety net can drop .js (no-JS layout: chip always shown).
   const enhanced = await page.evaluate(() => document.documentElement.classList.contains('js'));
   test.skip(!enhanced, 'Page fell back to its no-JS layout; hiding is a JS enhancement');
   await expect(toTop).toBeHidden();

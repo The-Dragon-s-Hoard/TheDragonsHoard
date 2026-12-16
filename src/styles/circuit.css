@@ -410,20 +410,285 @@
   box-shadow: 0 0 8px var(--color-accent-glow);
 }
 
-/* ── Footer links: a trace underline that draws from the left ── */
+/* ── Header: the medallion as the board's main component ──
+ * A ring of pins circles the medallion (turning one pin's width when pointed at), a lit
+ * trace leaves it along the header's lower edge, the nav links sit on a dotted track the
+ * rail slides along, and the theme switch is a small chip with leads.
+ */
 
-.site-footer__links a {
-  background: linear-gradient(var(--color-accent), var(--color-accent)) var(--space-2)
-    calc(100% - 10px) / 0 1px no-repeat;
+.brand__medallion::before {
+  content: '';
+  position: absolute;
+  inset: -13px;
+  z-index: -1;
+  border-radius: 50%;
+  color: var(--color-border-strong);
+  background: repeating-conic-gradient(currentColor 0 1.6deg, transparent 1.6deg 10deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+  pointer-events: none;
   transition:
-    background-size var(--dur-slow) var(--ease-out),
+    rotate 0.7s var(--spring),
     color var(--dur-base) var(--ease-out);
 }
 
+.brand:is(:hover, :focus-visible) .brand__medallion::before {
+  rotate: 20deg;
+  color: var(--color-accent);
+}
+
+/* The trace out of the medallion, along the header's lower edge. */
+.site-header__inner::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: calc(var(--logo-size) / 2);
+  width: min(34rem, 55%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-accent),
+    color-mix(in srgb, var(--color-accent) 45%, transparent) 45%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* A via where the bright run of the trace ends. */
+.site-header__inner::before {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: calc(var(--logo-size) / 2 + min(34rem, 55%) * 0.45 - 2.5px);
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-bg);
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  /* The dotted track the nav rail runs along. */
+  .site-nav::before {
+    content: '';
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    left: 12px;
+    height: 1px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-border-strong) 0 2px,
+      transparent 2px 6px
+    );
+    mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    pointer-events: none;
+  }
+}
+
+/* The theme switch as a chip: leads on its left and right sides. */
+.theme-toggle {
+  position: relative;
+}
+
+.theme-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 11px -5px;
+  z-index: -1;
+  color: var(--color-border-strong);
+  background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 8px);
+  mask: linear-gradient(90deg, #000 0 5px, transparent 5px calc(100% - 5px), #000 0);
+  pointer-events: none;
+  transition: color var(--dur-base) var(--ease-out);
+}
+
+.theme-toggle:is(:hover, :focus-visible)::before {
+  color: var(--color-accent);
+}
+
+/* ── Footer: the edge of the board ──
+ * The divider is a trace that draws in, the brand mark is a small medallion with its own
+ * ring of pins, the links are components wired along a trace, and a row of edge-connector
+ * contacts runs along the bottom.
+ */
+
+.site-footer__closing {
+  position: relative;
+  border-bottom: 0;
+}
+
+.site-footer__closing::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-accent),
+    var(--color-border) 30%,
+    var(--color-border) 70%,
+    var(--color-accent)
+  );
+  transform-origin: 0 50%;
+  transition: scale 1.2s var(--ease-out) 0.2s;
+}
+
+/* Pads at both ends of the divider. */
+.site-footer__closing::before {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  left: -3px;
+  height: 7px;
+  background:
+    radial-gradient(circle at 3.5px 50%, var(--color-accent) 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 3.5px) 50%, var(--color-accent) 3px, transparent 3.5px);
+  transition: opacity 0.4s var(--ease-out) 1.2s;
+}
+
+.js:not(.no-motion) .site-footer:not(.is-lit) .site-footer__closing::after {
+  scale: 0 1;
+}
+
+.js:not(.no-motion) .site-footer:not(.is-lit) .site-footer__closing::before {
+  opacity: 0;
+}
+
+/* The brand mark, struck as a small medallion. */
+.site-footer__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 38%, var(--color-accent-soft), transparent 62%),
+    var(--color-surface-2);
+  box-shadow:
+    0 0 0 3px var(--color-bg),
+    0 0 0 4px var(--color-border);
+}
+
+.site-footer__mark::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  color: var(--color-border-strong);
+  background: repeating-conic-gradient(currentColor 0 3deg, transparent 3deg 20deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  transition:
+    rotate 0.7s var(--spring),
+    color var(--dur-base) var(--ease-out);
+}
+
+.site-footer__brand:hover .site-footer__mark::before {
+  rotate: 40deg;
+  color: var(--color-accent);
+}
+
+.site-footer__brand img {
+  width: 40px;
+  translate: 0 2%;
+}
+
+/* Links: each a component with a lead on either side, wired along one trace. */
+ul.site-footer__links {
+  position: relative;
+  gap: var(--space-2) var(--space-4);
+}
+
+.site-footer__links a {
+  position: relative;
+  min-height: 44px;
+  margin-inline: 0;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.site-footer__links a::before,
+.site-footer__links a::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.site-footer__links a::before {
+  left: -3px;
+}
+
+.site-footer__links a::after {
+  right: -3px;
+}
+
 .site-footer__links a:hover {
+  border-color: var(--color-accent);
   color: var(--color-accent-hover);
   text-decoration: none;
-  background-size: calc(100% - var(--space-2) * 2) 1px;
+  box-shadow: 0 0 16px -6px var(--color-accent-glow);
+}
+
+.site-footer__links a:hover::before,
+.site-footer__links a:hover::after {
+  background: var(--color-accent);
+  box-shadow: 0 0 6px var(--color-accent-glow);
+}
+
+@media (min-width: 768px) {
+  /* The trace the components sit on. */
+  ul.site-footer__links::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(var(--space-4) * -1);
+    left: calc(var(--space-4) * -1);
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-border-strong) 12%,
+      var(--color-border-strong) 88%,
+      transparent
+    );
+  }
+}
+
+/* Edge-connector contacts along the very bottom of the board. */
+.site-footer__edge {
+  position: absolute;
+  right: var(--seam-x);
+  bottom: 0;
+  left: var(--seam-x);
+  height: 7px;
+  border-radius: 2px 2px 0 0;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-accent) 22%, transparent) 0 9px,
+    transparent 9px 16px
+  );
+  mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  pointer-events: none;
 }
 
 /* ── Reduced motion (without JS, or with .no-motion, everything above starts drawn) ── */
@@ -446,7 +711,11 @@
   :is(.section--alt, .site-footer)::after,
   .field input,
   .field textarea,
-  .site-footer__links a {
+  .site-footer__links a,
+  .brand__medallion::before,
+  .site-footer__mark::before,
+  .site-footer__closing::before,
+  .site-footer__closing::after {
     transition: none;
   }
 

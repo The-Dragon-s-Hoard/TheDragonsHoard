@@ -2,11 +2,9 @@ import { scroll } from 'motion';
 import { scrollSurely } from './scroll.ts';
 
 /**
- * The back-to-top coin. A coin from the hoard turns over as you read: three full turns
- * from the top of the page to the bottom, with a thin ring filling around it. At the end
- * it lands face up and catches the light. The coin only moves when the page scrolls, so
- * nothing loops on its own (WCAG 2.2.2); under reduced motion it stays face up and only
- * the ring tracks.
+ * The back-to-top chip. As you read, a trace runs round it and a current climbs its
+ * arrow (--p, 0 → 1); at the end of the page it powers up (.is-complete). It only changes
+ * when the page scrolls, so nothing loops on its own (WCAG 2.2.2).
  */
 export function initToTop(): void {
   const link = document.querySelector<HTMLAnchorElement>('[data-to-top]');
@@ -14,7 +12,7 @@ export function initToTop(): void {
   if (!link) return;
 
   // Appears once most of the hero has scrolled away. A plain observer reports the initial
-  // state too, so a page that loads already scrolled down shows the coin straight away.
+  // state too, so a page that loads already scrolled down shows the chip straight away.
   if (hero) {
     new IntersectionObserver(
       ([entry]) => {
