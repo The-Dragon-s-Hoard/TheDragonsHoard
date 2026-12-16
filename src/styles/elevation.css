@@ -351,31 +351,8 @@
   transition: background-color var(--dur-base) var(--ease-out);
 }
 
-.step__num {
-  display: inline-grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding-top: 0;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
-  border-radius: 50%;
-  background: var(--color-surface);
-  box-shadow: var(--edge-hi);
-  font-size: var(--text-xs);
-  transition:
-    background-color var(--dur-base) var(--ease-out),
-    color var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-base) var(--ease-out);
-}
-
 .step__title {
   transition: color var(--dur-base) var(--ease-out);
-}
-
-.step:hover .step__num {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  box-shadow: 0 0 0 5px var(--color-accent-soft);
 }
 
 .step:hover .step__title {
@@ -421,7 +398,7 @@
   [data-spot]::before,
   [data-spot]::after,
   .step,
-  .step__num {
+  .step__title {
     transition: none;
   }
 }

@@ -549,8 +549,9 @@ export function renderCapabilities(p: Profile): SafeHtml {
         </header>
         <ul class="pillars" role="list">
           ${p.capabilities.items.map(
-            (item) => html`
-              <li class="pillar reveal" data-tilt data-spot>
+            (item, i) => html`
+              <li class="pillar reveal" data-tilt data-perch data-spot>
+                ${perchedDragon(i % 2 === 0 ? 'left' : 'right', `pillar-${i + 1}`)}
                 <h3 class="pillar__title">${item.title}</h3>
                 <p>${item.body}</p>
               </li>
@@ -573,9 +574,8 @@ export function renderApproach(p: Profile): SafeHtml {
         </header>
         <ol class="steps" role="list">
           ${p.approach.steps.map(
-            (step, i) => html`
+            (step) => html`
               <li class="step reveal">
-                <span class="step__num" aria-hidden="true">${pad2(i + 1)}</span>
                 <h3 class="step__title">${step.title}</h3>
                 <p>${step.body}</p>
               </li>

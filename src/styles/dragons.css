@@ -162,6 +162,14 @@ ul.project-grid {
   }
 }
 
+/* Capability cards are smaller, so their dragons are too. */
+ul.pillars {
+  --perch-w: clamp(72px, 3vw + 52px, 108px);
+  --perch-rise: calc(var(--perch-w) * 96 / 164);
+  padding-top: calc(var(--perch-rise) * 0.75);
+  row-gap: calc(var(--perch-rise) + var(--space-5));
+}
+
 /* ── Ouroboros spinner ──────────────────────────────── */
 
 .ouroboros {
@@ -175,17 +183,19 @@ ul.project-grid {
   stroke: var(--color-border);
 }
 
-.ob-body {
-  stroke-dasharray: calc(var(--p) * 100) 100;
+.ob-body,
+.ob-spine {
+  /* 89.72 = 323° of the ring; the head and tail close the rest (see render/dragons.ts). */
+  stroke-dasharray: calc(var(--p) * 89.72) 100;
 }
 
-.ob-scales {
+.ob-spine {
   stroke: var(--dragon-lo);
-  stroke-dasharray: 1.2 3.2;
+  opacity: 0.55;
 }
 
-.ob-tail,
-.ob-head path:first-child {
+.ob-tail path,
+.ob-skull {
   fill: var(--color-accent);
   stroke: var(--dragon-lo);
   stroke-width: 0.6;
@@ -202,7 +212,7 @@ ul.project-grid {
 
 .ob-head {
   transform-origin: 32px 32px;
-  transform: rotate(calc(var(--p) * 360deg));
+  transform: rotate(calc(var(--p) * 323deg));
 }
 
 .ob-rotor {

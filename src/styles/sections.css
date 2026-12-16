@@ -720,8 +720,6 @@ html:not(.js) .theme-toggle {
 
 .step {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  column-gap: var(--space-4);
   row-gap: var(--space-2);
   padding-block: var(--space-5);
   border-top: 1px solid var(--color-border);
@@ -729,14 +727,6 @@ html:not(.js) .theme-toggle {
 
 .step:last-child {
   border-bottom: 1px solid var(--color-border);
-}
-
-.step__num {
-  grid-row: span 2;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-accent);
-  padding-top: 0.3em;
 }
 
 .step__title {
@@ -756,13 +746,8 @@ html:not(.js) .theme-toggle {
     padding-block: var(--space-6);
   }
 
-  .step__num {
-    grid-column: 1 / span 1;
-    grid-row: auto;
-  }
-
   .step__title {
-    grid-column: 2 / span 3;
+    grid-column: 1 / span 4;
     font-size: var(--text-2xl);
   }
 

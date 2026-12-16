@@ -133,12 +133,15 @@ function initToTop(): void {
   const hero = document.querySelector<HTMLElement>('#top');
   if (!link || !ring) return;
 
-  // Appears once the hero has scrolled away. A plain observer reports the initial state
-  // too, so a page that loads already scrolled down shows the ring straight away.
+  // Appears once most of the hero has scrolled away. A plain observer reports the initial
+  // state too, so a page that loads already scrolled down shows the ring straight away.
   if (hero) {
-    new IntersectionObserver(([entry]) => {
-      link.classList.toggle('is-visible', entry ? !entry.isIntersecting : true);
-    }).observe(hero);
+    new IntersectionObserver(
+      ([entry]) => {
+        link.classList.toggle('is-visible', entry ? entry.intersectionRatio < 0.4 : true);
+      },
+      { threshold: [0, 0.4, 1] },
+    ).observe(hero);
   } else {
     link.classList.add('is-visible');
   }

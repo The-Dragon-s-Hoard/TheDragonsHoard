@@ -80,7 +80,13 @@ export function perchedDragon(corner: Corner, id: string): SafeHtml {
 /**
  * Ouroboros: a dragon circling to bite its own tail. Used as a loading spinner and,
  * with `progress`, as a scroll-progress ring where the body grows around the circle.
- * Drawn in a 64×64 box around a ring of radius 24.
+ * Drawn in a 64×64 box around a ring of radius 24, starting at 12 o'clock.
+ *
+ * Geometry (keep in step with dragons.css):
+ *  - the tail sits just behind 12 o'clock and points back, counter-clockwise;
+ *  - the body runs clockwise from 12 o'clock for --p × 323° (89.72 of 100 path units);
+ *  - the head's neck rides the end of the body, so at --p = 1 its jaws close over the
+ *    tail tip and the circle is complete.
  */
 export function ouroboros(mode: 'spin' | 'progress', id: string): SafeHtml {
   const g = `ob-grad-${id}`;
@@ -93,18 +99,20 @@ export function ouroboros(mode: 'spin' | 'progress', id: string): SafeHtml {
   </defs>
   <circle class="ob-track" cx="32" cy="32" r="24" fill="none" stroke-width="2"/>
   <g class="ob-rotor">
-    <!-- body: an arc starting at 12 o'clock (rotated -90°) running clockwise -->
+    <g class="ob-tail">
+      <path transform="translate(32 8) rotate(-8)"
+        d="M0.6 -2.75 L-6 -1.2 L-7.4 -3.7 L-10.6 0 L-7.4 3.7 L-6 1.2 L0.6 2.75 Z"/>
+    </g>
     <circle class="ob-body" cx="32" cy="32" r="24" fill="none" stroke="url(#${g})"
-      stroke-width="5.5" stroke-linecap="round" pathLength="100" transform="rotate(-90 32 32)"/>
-    <circle class="ob-scales" cx="32" cy="32" r="24" fill="none" stroke-width="1.4"
-      stroke-dasharray="1.2 3.2" pathLength="100" transform="rotate(-90 32 32)"/>
-    <!-- tail spade, fixed at 12 o'clock -->
-    <path class="ob-tail" d="M32 8 L26.5 4 L27 12 Z"/>
-    <!-- head rides the leading end of the body -->
+      stroke-width="5.5" pathLength="100" transform="rotate(-90 32 32)"/>
+    <circle class="ob-spine" cx="32" cy="32" r="24" fill="none" stroke-width="1.1"
+      pathLength="100" transform="rotate(-90 32 32)"/>
     <g class="ob-head">
-      <path d="M22 3.2 L29 4 L34.5 7.4 L35 8.6 L29 11.6 L22 12.8 Z"/>
-      <path class="ob-horn" d="M23 3.6 L19.5 -0.5 L26 3.6 Z"/>
-      <circle class="ob-eye" cx="28.5" cy="6.6" r="1.1"/>
+      <g transform="translate(32 8) rotate(13)">
+        <path class="ob-horn" d="M2.6 -3.3 L-1.6 -7.4 L5.6 -3.7 Z"/>
+        <path class="ob-skull" d="M-0.4 -3.3 C3 -3.8 5 -4.3 7.2 -3.4 L10.6 -1.6 L11.8 0.1 L8 0.7 L6.4 1.3 L10.4 2.4 L9.6 3.5 L5 4.3 C3 4.7 1.4 3.9 -0.4 3.3 Z"/>
+        <circle class="ob-eye" cx="5.4" cy="-1.5" r="1.1"/>
+      </g>
     </g>
   </g>
 </svg>`);

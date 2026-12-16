@@ -284,6 +284,16 @@ describe('dragons', () => {
     });
   });
 
+  it('perches a decorative dragon on every capability card, alternating corners', () => {
+    const pillars = [...doc.querySelectorAll('.pillar')];
+    expect(pillars.length).toBe(profile.capabilities.items.length);
+    pillars.forEach((pillar, i) => {
+      const perch = pillar.querySelector('svg.perch');
+      expect(perch?.getAttribute('aria-hidden')).toBe('true');
+      expect(perch?.classList.contains(i % 2 === 0 ? 'perch--left' : 'perch--right')).toBe(true);
+    });
+  });
+
   it('gives every dragon gradient a unique id', () => {
     const ids = [...doc.querySelectorAll('svg linearGradient')].map((g) => g.id);
     expect(new Set(ids).size).toBe(ids.length);
