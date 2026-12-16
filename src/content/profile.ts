@@ -13,11 +13,10 @@ import { todo, type Profile } from './types.ts';
 
 export const profile: Profile = {
   site: {
-    // Where the site is served (no trailing slash). This is the GitHub Pages project site
-    // for The-Dragon-s-Hoard/TheDragonsHoard. Its path ("/TheDragonsHoard") also becomes
-    // Vite's `base`, so built asset URLs follow it. With a custom domain, set the bare
-    // domain here (e.g. 'https://example.com') and the base becomes "/".
-    url: 'https://the-dragon-s-hoard.github.io/TheDragonsHoard',
+    // Where the site is served (no trailing slash). Any path in it becomes Vite's `base`.
+    // GitHub Pages serves this repository at the custom domain set in Settings → Pages; if
+    // that domain is removed, use 'https://the-dragon-s-hoard.github.io/TheDragonsHoard'.
+    url: 'https://thedragonshoard.dev',
     title: 'Philip R. McDavid-Hodder — Software Engineer',
     description:
       'Philip R. McDavid-Hodder is a full-stack software engineer in Springfield, Tennessee, ' +

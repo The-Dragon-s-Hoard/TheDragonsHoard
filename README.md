@@ -185,25 +185,22 @@ Import the repo. Vercel detects Vite. Keep the defaults (`npm run build`, output
 
 ### GitHub Pages
 
-The site is set up as a **project site** for the
-[The-Dragon-s-Hoard/TheDragonsHoard](https://github.com/The-Dragon-s-Hoard/TheDragonsHoard)
-repository, served at `https://the-dragon-s-hoard.github.io/TheDragonsHoard/`. Vite's `base`
-is taken from the path in `site.url` (`src/content/profile.ts`), so asset URLs, the preview
-server and the tests all follow it.
+The [The-Dragon-s-Hoard/TheDragonsHoard](https://github.com/The-Dragon-s-Hoard/TheDragonsHoard)
+repository publishes to GitHub Pages under the custom domain **https://thedragonshoard.dev**
+(set in **Settings → Pages → Custom domain**). Vite's `base` is taken from the path in
+`site.url` (`src/content/profile.ts`): `/` for the custom domain. Without a custom domain the
+site would live at `https://the-dragon-s-hoard.github.io/TheDragonsHoard/`; set `site.url` to
+that and the base, asset URLs, preview server and tests all follow.
 
 `.github/workflows/deploy.yml` runs lint, unit tests and the build on every push to `main`,
 then publishes `dist` to Pages. It can also be started by hand from the **Actions** tab.
 
 One-time setup: in the repository, go to **Settings → Pages → Source: GitHub Actions**.
 
-On a project site, `robots.txt` is served from `/TheDragonsHoard/robots.txt`. Search engines
-only read it at the domain root, so submit `sitemap.xml` in Google Search Console instead.
-
-With a custom domain, add `public/CNAME` containing the domain and set `site.url` to the bare
-domain (for example `https://example.com`). The base then becomes `/` automatically.
-
-The dev and preview servers also serve under the base path, for example
-`http://localhost:5173/TheDragonsHoard/`.
+Deploying with GitHub Actions uses the custom domain from the Pages settings, so no
+`public/CNAME` file is needed. On a domain root, `robots.txt` and `sitemap.xml` are served
+where search engines look for them. Tick **Enforce HTTPS** in the Pages settings once the
+certificate is active.
 
 ## WebStorm
 
