@@ -24,10 +24,10 @@ npm-debug.log*
 .env
 .env.*
 
-.github
-.github/workflows
-.github/
-
 .run
 
 .e2e
+
+# WebStorm
+.idea/
+.run/

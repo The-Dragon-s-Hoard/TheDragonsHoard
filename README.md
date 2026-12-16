@@ -204,9 +204,9 @@ certificate is active.
 
 ## WebStorm
 
-- Shared run configurations for **dev** and **test** are in `.run/`. They appear in the run
-  dropdown automatically. To add more, open `package.json` and click the ▶ gutter icon next to any
-  script, then choose **Save as run configuration**.
+- **Run configurations:** open `package.json` and click the ▶ gutter icon next to a script
+  (`dev`, `test`, …), then choose **Save as run configuration**. `.idea/` and `.run/` are
+  git-ignored, so these stay on your machine and are not shared through the repository.
 - **Settings → Languages & Frameworks → TypeScript:** use the project's `node_modules/typescript`.
 - **Settings → Languages & Frameworks → JavaScript → Code Quality Tools → ESLint:** _Automatic
   ESLint configuration_. Tick **Run eslint --fix on save** if you like.
