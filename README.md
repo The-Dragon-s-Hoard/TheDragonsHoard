@@ -144,11 +144,11 @@ A 3D emerald coin (`coin()` in `src/render/sections.ts`, `src/styles/coin.css`) 
 in two places.
 
 **Page loader** (`renderLoader()`, `src/styles/loader.css`, `src/features/loader.ts`).
-While the page loads, the coin spins on its edge over the page background, with a gem on
-its face. Once the window has loaded it fades out and the hero's entrance plays. It stays
-up at least 0.7s from the start of navigation, so a fast reload shows a turn rather than a
-flicker, and at most 3.5s, so a slow image cannot hold the page. It never takes clicks,
-and it only exists with JavaScript on. If the script never runs, CSS clears it after 5s.
+While the page loads, the dragon medallion from the header, struck as a coin, spins on
+its edge over the page background. It uses the header logo's image files. It stays on display for 3.5s from the start of navigation, so every visit
+sees it spin, then fades out once the window has loaded and the hero's entrance plays. A
+slow page clears it at 5s at the latest. It never takes clicks, and it only exists with
+JavaScript on. If the script never runs, CSS clears it after 6.5s.
 Under reduced motion the coin rests face up and gently fades in and out instead of
 spinning. On the dev server the page stays hidden until its styles have loaded
 (`devUnstyledFlashPlugin` in `plugins/site.ts`), so the unstyled page never flashes.

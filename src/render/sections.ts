@@ -776,13 +776,23 @@ function coin(mark: SafeHtml, modifier: string): SafeHtml {
 }
 
 /**
- * The page "thinking": a coin from the hoard spinning on its edge while the page loads.
- * features/loader.ts fades it out once everything has loaded. It never takes clicks, and
- * CSS clears it on its own after a few seconds if script never runs (styles/loader.css).
+ * The page "thinking": the dragon medallion from the header, struck as a coin, spinning on
+ * its edge while the page loads. features/loader.ts fades it out once the page is ready.
+ * It never takes clicks, and CSS clears it on its own if script never runs
+ * (styles/loader.css). It shares the header logo's image files, so nothing extra loads.
  */
-export function renderLoader(): SafeHtml {
+export function renderLoader(p: Profile): SafeHtml {
+  const logo = html`<img
+    class="coin__logo"
+    src="${srcFor(p.brand.logo, 256)}"
+    srcset="${srcsetOf(p.brand.logo, [96, 192, 256])}"
+    sizes="8.5rem"
+    width="${MEDALLION_LOGO_PX}"
+    height="${Math.round((MEDALLION_LOGO_PX * p.brand.logo.height) / p.brand.logo.width)}"
+    alt=""
+  />`;
   return html`<div class="loader" data-loader aria-hidden="true">
-    ${coin(icons.gem, 'loader')}
+    ${coin(logo, 'loader')}
     <span class="loader__shadow"></span>
   </div>`;
 }
@@ -816,7 +826,7 @@ export function renderToTop(): SafeHtml {
 
 export function renderBody(p: Profile, opts: RenderOptions): SafeHtml {
   return html`
-    ${renderLoader()} ${renderHeader(p)}
+    ${renderLoader(p)} ${renderHeader(p)}
     <main id="main" tabindex="-1">
       ${renderHero(p)} ${renderCredibility(p, opts)} ${renderWork(p, opts)} ${renderCapabilities(p)}
       ${renderApproach(p)} ${renderContact(p)}

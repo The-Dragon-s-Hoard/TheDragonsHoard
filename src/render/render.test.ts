@@ -302,11 +302,15 @@ describe('dragons', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('renders a decorative page loader first, with a two-faced coin', () => {
+  it('renders a decorative page loader first: the logo struck on a two-faced coin', () => {
     const loader = doc.body.firstElementChild;
     expect(loader?.matches('.loader[data-loader]')).toBe(true);
     expect(loader?.getAttribute('aria-hidden')).toBe('true');
     expect(loader?.querySelectorAll('.coin--loader .coin__face')).toHaveLength(2);
+    // Both faces carry the header logo, decorative.
+    const logos = loader?.querySelectorAll('.coin__face img.coin__logo');
+    expect(logos).toHaveLength(2);
+    for (const img of logos ?? []) expect(img.getAttribute('alt')).toBe('');
     expect(loader?.querySelector('a, button, [tabindex]')).toBeNull();
   });
 
