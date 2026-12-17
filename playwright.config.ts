@@ -21,10 +21,12 @@ export default defineConfig({
     },
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
   ],
+  // Locally this builds, then serves. The deploy workflow has already built and started
+  // a preview server (for the visual check too), so there it reuses that one.
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: ORIGIN,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: true,
     timeout: 120_000,
   },
 });

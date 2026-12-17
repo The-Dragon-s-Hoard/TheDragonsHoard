@@ -1,9 +1,12 @@
 # Philip R. McDavid-Hodder — personal developer site
 
-A single-page portfolio built with **Vite + TypeScript + vanilla CSS**. No UI framework, no CSS
-framework; the only third-party script is GoatCounter's cookie-free visit counter. The page is
-**pre-rendered at build time** from one content file, so the HTML is crawlable, renders without
-JavaScript, and has no layout shift. About 10 KB of JavaScript adds the interactions on top.
+A personal developer site built with **Vite + TypeScript + vanilla CSS**: the home page, a case
+study for each project that has one (`/work/<id>/`), a résumé page with a PDF printed at build time
+(`/resume/`), and a 404 page. No UI framework, no CSS framework; the only third-party script is
+GoatCounter's cookie-free visit counter. Every page is **pre-rendered at build time** from one
+content file, so the HTML is crawlable, renders without JavaScript, and has no layout shift. About
+11 KB of JavaScript (compressed) adds the interactions; the motion effects (about 34 KB) load after
+the page has appeared.
 
 ## Requirements
 
@@ -15,24 +18,26 @@ JavaScript, and has no layout shift. About 10 KB of JavaScript adds the interact
 
 ```bash
 npm install
-npx playwright install chromium   # only needed for e2e tests, visual QA and brand asset generation
+npx playwright install chromium   # the build prints the résumé PDF with it; the tests use it too
 npm run dev                       # http://localhost:5173
 ```
 
 ## Scripts
 
-| Script              | What it does                                                                     |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `npm run dev`       | Dev server with TODO markers visible. Restarts on content edits.                 |
-| `npm run build`     | Type-checks, then builds to `dist/` (also emits `robots.txt`, `sitemap.xml`).    |
-| `npm run preview`   | Serves `dist/` at http://localhost:4173.                                         |
-| `npm run lint`      | ESLint with type-aware TypeScript rules.                                         |
-| `npm run typecheck` | `tsc --noEmit` in strict mode.                                                   |
-| `npm run test`      | Vitest unit tests (content loader, utilities, rendering, color contrast).        |
-| `npm run test:e2e`  | Playwright smoke tests (desktop + mobile). Builds and serves automatically.      |
-| `npm run qa:visual` | Checks overflow, touch targets, CLS and LCP at 6 widths; saves screenshots.      |
-| `npm run brand`     | Regenerates logo sizes, `og-image.png` and `apple-touch-icon.png` from `brand/`. |
-| `npm run format`    | Prettier, writes changes. `format:check` only reports.                           |
+| Script              | What it does                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`       | Dev server with TODO markers visible. Restarts on content edits.                                                                                       |
+| `npm run build`     | Re-measures Veldrune (`prebuild`), type-checks, builds every page to `dist/` (with `404.html`, `robots.txt`, `sitemap.xml`), then prints `resume.pdf`. |
+| `npm run preview`   | Serves `dist/` at http://localhost:4173.                                                                                                               |
+| `npm run lint`      | ESLint with type-aware TypeScript rules.                                                                                                               |
+| `npm run typecheck` | `tsc --noEmit` in strict mode.                                                                                                                         |
+| `npm run test`      | Vitest unit tests (content loader, utilities, rendering, color contrast).                                                                              |
+| `npm run test:e2e`  | Playwright end-to-end tests (desktop + mobile). Builds and serves, or reuses a running preview.                                                        |
+| `npm run qa:visual` | Checks overflow, touch targets, CLS and LCP at 6 widths; saves screenshots.                                                                            |
+| `npm run brand`     | Regenerates the logo sizes and `apple-touch-icon.png` from `brand/`.                                                                                   |
+| `npm run og`        | Regenerates the home page's link preview, `public/og-image.png`.                                                                                       |
+| `npm run figures`   | Re-measures Veldrune into `src/content/veldrune-figures.json` (also runs before every build).                                                          |
+| `npm run format`    | Prettier, writes changes. `format:check` only reports.                                                                                                 |
 
 `qa:visual` expects a running preview: `npm run build && npm run preview` in one terminal, then
 `npm run qa:visual` in another. Screenshots go to `test-results/screens/`.
@@ -69,9 +74,24 @@ need to touch markup to change text.
 
   The card renders it with `srcset`, `sizes`, explicit dimensions and `loading="lazy"`.
 
-- **Résumé:** put the PDF at `public/resume.pdf` and set `person.links.resume: '/resume.pdf'`.
+- **Case studies:** give a project a `caseStudy` (a meta `description` and a strip of `figures`)
+  and it gets a page at `/work/<id>/`, linked from its card and listed in the sitemap.
+  `gallery` adds screenshots, shown on that page and in the card's dialog.
+- **Résumé:** `/resume/` is built from the same content: `resume.summary`, each project's
+  `period` and `highlights`, the core technologies, focus areas and `credibility.education`.
+  The build prints it to `dist/resume.pdf` (`scripts/resume-pdf.ts`), which downloads as
+  `resume.pdfName`. There is no PDF to export by hand.
 - **Domain:** set `site.url` (no trailing slash). It drives the canonical URL, Open Graph tags,
-  JSON-LD and the sitemap. Then run `npm run brand` so the social image shows the right domain.
+  JSON-LD and the sitemap. Then run `npm run og` so the link preview shows the right domain.
+
+### Veldrune figures
+
+The numbers quoted about Veldrune (commits, tests, migrations, Edge Functions, feature areas)
+are measured, not typed: `scripts/veldrune-figures.ts` reads the Veldrune repository before every
+build and records them in `src/content/veldrune-figures.json`, which is committed. It reads a
+working copy at `$VELDRUNE_DIR` or `../veldrune` if there is one, and otherwise clones the public
+GitHub mirror. Counts that only grow are never lowered, so a mirror that lags behind cannot undo
+a newer figure. `src/content/figures.ts` rounds them down for display ("350+").
 
 The content is validated on every dev start, build and test run. Typos such as a bad email, a
 duplicate project id or a missing image `alt` stop the build with a clear message.
@@ -83,9 +103,10 @@ circuit green on a green-black background (a deep forest green in the light them
 
 - **Source artwork** lives in `brand/` (`logo.png`, `logo-1024.png`). It is **not** in `public/`,
   so the multi-megabyte originals are never deployed.
-- `npm run brand` generates everything the site serves from `brand/logo.png`:
-  `public/brand/dragon-{96,192,256,480,720,1040}.webp` (header and hero), `public/og-image.png` (social
-  preview) and `public/apple-touch-icon.png`.
+- `npm run brand` generates the logo files the site serves from `brand/logo.png`:
+  `public/brand/dragon-{96,192,256,480,720,1040}.webp` (header and hero) and
+  `public/apple-touch-icon.png`. The link preview, `public/og-image.png`, has its own script,
+  `npm run og`; case-study pages use their project's screenshot instead.
 - `public/favicon.ico` is used as-is.
 - The desktop hero panel is set by `hero.visual` in `profile.ts`: `'code'` (default, an
   `engineer.ts` card built from your real details) or `'logo'` (the dragon, large).
@@ -100,23 +121,27 @@ circuit green on a green-black background (a deep forest green in the light them
 Animation uses [Motion](https://motion.dev), the framework-agnostic engine from the Framer Motion
 team (Framer Motion itself is React-only; this site has no React).
 
-| Effect                                    | Where                   | Loaded         |
-| ----------------------------------------- | ----------------------- | -------------- |
-| Hero entrance (staggered rise + de-blur)  | CSS `@keyframes`        | with the page  |
-| Mobile menu stagger, case-study spring-in | `motion/mini` (WAAPI)   | initial script |
-| Scroll reveals, 60ms stagger, once        | `features/reveal.ts`    | lazy chunk     |
-| Spring scroll-progress bar                | `features/progress.ts`  | lazy chunk     |
-| Card tilt (≤4°), magnetic CTAs, press     | `features/pointer.ts`   | lazy chunk     |
-| Medallion hover lift and press            | `features/pointer.ts`   | lazy chunk     |
-| Hero panel parallax + pointer lean, count | `features/hero.ts`      | lazy chunk     |
-| Perched dragons                           | `features/dragons.ts`   | lazy chunk     |
-| Page loader (spinning coin)               | `features/loader.ts`    | initial script |
-| Back-to-top coin and progress ring        | `features/to-top.ts`    | lazy chunk     |
-| Spotlight wash + lit rims, hero circuit   | `features/spotlight.ts` | main bundle    |
+| Effect                                    | Where                                       | Loaded         |
+| ----------------------------------------- | ------------------------------------------- | -------------- |
+| Hero entrance (staggered rise + de-blur)  | CSS `@keyframes`                            | with the page  |
+| Mobile menu stagger, case-study spring-in | `motion/mini` (WAAPI)                       | initial script |
+| Scroll reveals, 60ms stagger, once        | `features/reveal.ts`                        | lazy chunk     |
+| Spring scroll-progress bar                | `features/progress.ts`                      | lazy chunk     |
+| Card tilt (≤4°), magnetic CTAs, press     | `features/pointer.ts`                       | lazy chunk     |
+| Medallion hover lift and press            | `features/pointer.ts`                       | lazy chunk     |
+| Hero panel parallax + pointer lean, count | `features/hero.ts`                          | lazy chunk     |
+| Perched dragons                           | `features/dragons.ts`                       | lazy chunk     |
+| Page loader (spinning coin)               | `features/loader.ts`                        | initial script |
+| Back-to-top coin and progress ring        | `features/to-top.ts`                        | lazy chunk     |
+| Spotlight wash + lit rims, hero circuit   | `features/spotlight.ts`                     | main bundle    |
+| Pipeline and capability-board currents    | `features/pipeline.ts`, `features/board.ts` | lazy chunk     |
 
 Rules the code follows:
 
-- The headline never waits on JavaScript; the full spring engine loads after first paint.
+- The headline never waits on JavaScript; the full spring engine loads after first paint, and
+  each effect starts in a task of its own so a slow phone can still answer a tap.
+- Scroll-linked effects animate whole transforms and opacity, which the browser can run off the
+  main thread, and write values only to the elements that read them.
 - Nothing loops on its own forever (WCAG 2.2.2). Movement follows scroll or the pointer.
 - Pointer effects only run for a mouse or trackpad. Press feedback works everywhere.
 - `prefers-reduced-motion: reduce` gets instant or fade-only changes.
@@ -145,10 +170,11 @@ in two places.
 
 **Page loader** (`renderLoader()`, `src/styles/loader.css`, `src/features/loader.ts`).
 While the page loads, the dragon medallion from the header, struck as a coin, spins on
-its edge over the page background. It uses the header logo's image files. It stays on display for 3.5s from the start of navigation, so every visit
-sees it spin, then fades out once the window has loaded and the hero's entrance plays. A
-slow page clears it at 5s at the latest. It never takes clicks, and it only exists with
-JavaScript on. If the script never runs, CSS clears it after 6.5s.
+its edge over the page background. It uses the header logo's image files. It plays once per
+visit: the first page of a browser session shows it, and later pages skip it. It lifts as soon as
+the window has loaded, after at least one full turn (1.1s), and never stays longer than 2.5s. It
+never takes clicks, and it only exists with JavaScript on. If the script never runs, CSS clears it
+after 4s.
 Under reduced motion the coin rests face up and gently fades in and out instead of
 spinning. On the dev server the page stays hidden until its styles have loaded
 (`devUnstyledFlashPlugin` in `plugins/site.ts`), so the unstyled page never flashes.
@@ -174,36 +200,33 @@ JavaScript it is a plain link to `#top`.
 ## Project structure
 
 ```
-index.html                 Shell: theme bootstrap script + render placeholders
+index.html                 Shell every page is built from: theme bootstrap, visit counter, placeholders
 vite.config.ts             Vite + Vitest config
-plugins/site.ts            Pre-renders profile.ts into index.html; emits robots/sitemap; font preload
+plugins/site.ts            Pre-renders every page from profile.ts; emits 404.html, robots, sitemap;
+                           font preload
 src/
   content/profile.ts       ← edit this
   content/types.ts         Content model + todo() helper
   content/load.ts          Validation and TODO collection
-  render/                  HTML templates (sections, SEO/JSON-LD, icons)
+  content/figures.ts       Measured Veldrune figures (veldrune-figures.json) and their rounding
+  render/                  HTML templates: home sections, case study, résumé, 404, SEO/JSON-LD
   lib/                     Pure utilities: escaping, contact/mailto, motion math, theme
-  features/                Browser behaviour: nav, theme, reveal, tilt, typing, dialogs, form, copy
+  features/                Browser behaviour: nav, theme, reveal, tilt, typing, dialogs, viewer,
+                           form, copy, loader, pipeline, board
   styles/tokens.css        All design tokens (color, type, space, radius, shadow, motion, z-index)
-  styles/*.css             fonts, base, components, sections
+  styles/*.css             Base, components, sections, and one file per page type
   main.ts                  Wires the features up
-e2e/                       Playwright smoke tests
-scripts/                   Brand asset generator, visual QA
+e2e/                       Playwright end-to-end tests
+scripts/                   Résumé PDF, Veldrune figures, link preview, brand assets, visual QA
 brand/                     Source logo artwork (not deployed)
-public/                    Static files copied as-is (favicon, generated logo sizes, OG image)
+public/                    Static files copied as-is (favicon, logo sizes, link preview, screenshots)
 ```
 
 ## Deploying
 
-The output in `dist/` is fully static. Build command `npm run build`, publish directory `dist`.
-
-### Netlify
-
-New site → import the repo → build command `npm run build`, publish directory `dist`.
-
-### Vercel
-
-Import the repo. Vercel detects Vite. Keep the defaults (`npm run build`, output `dist`).
+The output in `dist/` is fully static. Any static host works if its build can install
+Playwright's Chromium (the build prints the résumé PDF with it) and it serves `404.html` for
+missing pages.
 
 ### GitHub Pages
 
@@ -214,8 +237,11 @@ repository publishes to GitHub Pages under the custom domain **https://thedragon
 site would live at `https://the-dragon-s-hoard.github.io/TheDragonsHoard/`; set `site.url` to
 that and the base, asset URLs, preview server and tests all follow.
 
-`.github/workflows/deploy.yml` runs lint, unit tests and the build on every push to `main`,
-then publishes `dist` to Pages. It can also be started by hand from the **Actions** tab.
+`.github/workflows/deploy.yml` runs on every push to `main`: the formatting check, lint, unit
+tests, the build, the visual check and the end-to-end tests, in that order, against one preview
+server of the finished build. Only if every one passes does it publish `dist` to Pages; a failure
+leaves the live site as it was and keeps the screenshots and traces as a `test-results` artifact
+for a week. It can also be started by hand from the **Actions** tab.
 
 One-time setup: in the repository, go to **Settings → Pages → Source: GitHub Actions**.
 
@@ -248,3 +274,8 @@ certificate is active.
 | Keyboard menu, dialog focus, theme, mailto   | `e2e/smoke.spec.ts`                              |
 | No horizontal scroll, 44px targets, CLS, LCP | `npm run qa:visual`                              |
 | Reduced motion honoured                      | CSS media query + e2e test                       |
+| Résumé page loads and its PDF downloads      | `e2e/smoke.spec.ts`                              |
+| Case-study page, screenshots and viewer      | `e2e/smoke.spec.ts`                              |
+| 404 page leads back into the site            | unit + e2e tests                                 |
+| Every page carries the visit counter         | `e2e/smoke.spec.ts`                              |
+| All of the above pass before any deploy      | `.github/workflows/deploy.yml`                   |

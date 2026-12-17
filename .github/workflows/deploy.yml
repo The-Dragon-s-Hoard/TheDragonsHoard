@@ -27,11 +27,32 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Every check runs before anything is published: a failure stops the deploy and the
+      # live site stays as it was.
+      - run: npm run format:check
       - run: npm run lint
       - run: npm test
-      # The build prints the résumé PDF with Playwright's Chromium (scripts/resume-pdf.ts).
+      # Playwright's Chromium prints the résumé PDF during the build (scripts/resume-pdf.ts)
+      # and runs the browser checks below.
       - run: npx playwright install --with-deps chromium
       - run: npm run build
+      # One preview server of the finished build for both browser checks.
+      - name: Start the preview server
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          for i in $(seq 1 30); do curl -sf http://localhost:4173/ > /dev/null && exit 0; sleep 1; done
+          echo "The preview server did not start." && exit 1
+      - name: Visual check (overflow, touch targets, layout shift, LCP)
+        run: npm run qa:visual
+      - name: End-to-end tests (desktop and mobile)
+        run: npm run test:e2e
+      # On a failure, keep the screenshots and traces to see what went wrong.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
