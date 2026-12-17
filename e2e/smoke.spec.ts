@@ -328,6 +328,16 @@ test('the loading coin plays once per visit', async ({ page }) => {
   await expect(page.locator('.hero__name')).toHaveCSS('opacity', '1');
 });
 
+test('every page carries the GoatCounter visit counter', async ({ page }) => {
+  for (const path of ['./', './resume/', './work/veldrune/', './404.html']) {
+    await page.goto(path);
+    await expect(page.locator('script[data-goatcounter]'), path).toHaveAttribute(
+      'data-goatcounter',
+      'https://thedragonshoard.goatcounter.com/count',
+    );
+  }
+});
+
 test('the 404 page leads back into the site', async ({ page }) => {
   await page.goto('./404.html');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');

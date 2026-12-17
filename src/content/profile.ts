@@ -112,7 +112,7 @@ export const profile: Profile = {
       'Vitest',
       'Playwright',
     ],
-    education: 'Lambda School — Full Stack Web Development',
+    education: 'Lambda School — Full Stack Web Development (1-year program)',
   },
 
   resume: {

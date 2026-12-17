@@ -1,9 +1,9 @@
 # Philip R. McDavid-Hodder — personal developer site
 
 A single-page portfolio built with **Vite + TypeScript + vanilla CSS**. No UI framework, no CSS
-framework, no third-party scripts. The page is **pre-rendered at build time** from one content
-file, so the HTML is crawlable, renders without JavaScript, and has no layout shift. About 10 KB of
-JavaScript adds the interactions on top.
+framework; the only third-party script is GoatCounter's cookie-free visit counter. The page is
+**pre-rendered at build time** from one content file, so the HTML is crawlable, renders without
+JavaScript, and has no layout shift. About 10 KB of JavaScript adds the interactions on top.
 
 ## Requirements
 
