@@ -21,6 +21,7 @@ export function initPipeline(): void {
   let progress = 0;
 
   const light = (): void => {
+    if (stops.length === 0) return; // not measured yet
     steps.forEach((step, i) => {
       step.classList.toggle('is-lit', progress >= (stops[i] ?? 0) - 0.002);
     });
@@ -37,7 +38,8 @@ export function initPipeline(): void {
     light();
   };
 
-  measure();
+  // The observer's first call measures, once the browser has laid the page out anyway:
+  // measuring here would force an extra full layout while the page is still starting up.
   new ResizeObserver(measure).observe(pipe);
 
   // The current enters as the pipeline's top passes 70% down the viewport and reaches the

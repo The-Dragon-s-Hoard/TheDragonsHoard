@@ -291,6 +291,31 @@ test('cards tilt on a fixed 3D stage from the very first hover', async ({ page }
   }
 });
 
+test('the pipeline and the board light up as they scroll past, not before', async ({ page }) => {
+  const steps = page.locator('[data-pipeline] [data-step]');
+  const cards = page.locator('[data-board] .pillar');
+  // At the top of the page nothing has lit yet, and both have been measured (no forced layout
+  // at start-up: the first measurement comes from their ResizeObservers).
+  await expect(page.locator('[data-board] .board__trace')).toHaveCount(1);
+  await expect
+    .poll(() =>
+      page
+        .locator('[data-pipeline]')
+        .evaluate((el) => (el as HTMLElement).style.getPropertyValue('--bus-height')),
+    )
+    .toMatch(/px$/);
+  // The first step and the first card sit where the current starts, so they are lit from
+  // the outset; nothing else is.
+  await expect(page.locator('[data-pipeline] [data-step].is-lit')).toHaveCount(1);
+  await expect(steps.first()).toHaveClass(/is-lit/);
+  await expect(page.locator('[data-board] .pillar.is-lit')).toHaveCount(1);
+  await expect(cards.first()).toHaveClass(/is-lit/);
+  // Scrolled well past both, every step and card is lit.
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-pipeline] [data-step].is-lit')).toHaveCount(await steps.count());
+  await expect(page.locator('[data-board] .pillar.is-lit')).toHaveCount(await cards.count());
+});
+
 test('the loading coin plays once per visit', async ({ page }) => {
   // First page of the visit: the coin played (it marks the visit), and it lifts soon
   // after the page has loaded rather than holding it for a fixed few seconds.

@@ -84,7 +84,8 @@ export function initBoard(): void {
     paint();
   };
 
-  draw();
+  // The observer's first call draws, once the browser has laid the page out anyway:
+  // drawing here would force an extra full layout while the page is still starting up.
   new ResizeObserver(draw).observe(board);
 
   // Same timing as the Approach pipeline: the current enters as the board's top passes 70%

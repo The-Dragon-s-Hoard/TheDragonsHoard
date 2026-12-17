@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { profile } from '../src/content/profile.ts';
 import { loadProfile } from '../src/content/load.ts';
@@ -111,7 +111,7 @@ export function sitePlugin(): Plugin {
     name: 'site-prerender',
     configResolved(config) {
       isBuild = config.command === 'build';
-      outDir = join(config.root, config.build.outDir);
+      outDir = resolve(config.root, config.build.outDir);
       logger = config.logger;
     },
     // Runs for `dev` and `build` (not `preview`): list what is still a placeholder.
