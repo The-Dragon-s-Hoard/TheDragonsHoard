@@ -243,6 +243,11 @@ server of the finished build. Only if every one passes does it publish `dist` to
 leaves the live site as it was and keeps the screenshots and traces as a `test-results` artifact
 for a week. It can also be started by hand from the **Actions** tab.
 
+Pull requests to `main` run the same checks but never publish. Dependabot
+(`.github/dependabot.yml`) opens them every Monday: npm minor and patch updates grouped in one,
+GitHub Actions updates in another, and each major npm version on its own. Merge one once its
+checks are green; the push to `main` then checks and deploys it as usual.
+
 One-time setup: in the repository, go to **Settings → Pages → Source: GitHub Actions**.
 
 Deploying with GitHub Actions uses the custom domain from the Pages settings, so no

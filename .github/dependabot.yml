@@ -1,0 +1,27 @@
+# Dependabot opens pull requests for updates; the Deploy workflow checks each one (without
+# publishing) before it can be merged. Minor and patch updates come grouped, one pull
+# request per ecosystem a week; a major version comes on its own, as it may need changes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

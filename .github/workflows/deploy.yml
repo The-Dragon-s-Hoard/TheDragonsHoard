@@ -1,25 +1,26 @@
-# Builds the site and publishes it to GitHub Pages on every push to main.
+# Checks the site on every pull request to main, and on every push to main checks it again,
+# then publishes it to GitHub Pages. Pull requests (Dependabot's included) never publish.
 # One-time setup: repository Settings → Pages → Source: GitHub Actions.
 name: Deploy
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
+# Read-only by default; only the deploy job below may publish.
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Only one deploy at a time; a newer push replaces a queued one.
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A newer push to the same pull request replaces a check still running for it.
+    concurrency:
+      group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -53,13 +54,22 @@ jobs:
           name: test-results
           path: test-results/
           retention-days: 7
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    # Only one deploy at a time; a newer push waits for the one in progress.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
