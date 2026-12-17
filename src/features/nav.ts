@@ -89,10 +89,17 @@ export function initNav(): void {
     if (!mobile.matches && isOpen()) setOpen(false, false);
   });
 
-  // Border under the header once the page scrolls.
-  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // Border under the header once the page scrolls more than 8px. An observer on a marker
+  // at the top of the page says when, so nothing reads the scroll position (which forces
+  // a layout) on every scroll frame.
+  const marker = document.createElement('div');
+  marker.setAttribute('aria-hidden', 'true');
+  marker.style.cssText =
+    'position:absolute;top:0;left:0;width:1px;height:9px;pointer-events:none;visibility:hidden';
+  document.body.prepend(marker);
+  new IntersectionObserver(([entry]) => {
+    header.classList.toggle('is-scrolled', !entry?.isIntersecting);
+  }).observe(marker);
 
   // Mark the nav link for the section currently in the middle of the viewport.
   const links = new Map<string, HTMLAnchorElement>();

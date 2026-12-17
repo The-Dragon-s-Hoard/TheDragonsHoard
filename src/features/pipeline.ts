@@ -14,6 +14,9 @@ export function initPipeline(): void {
   if (!pipe) return;
   const steps = [...pipe.querySelectorAll<HTMLElement>('[data-step]')];
   const nodes = steps.map((s) => s.querySelector<HTMLElement>('.step__node'));
+  // The current and its spark read --p; setting it on the bus alone keeps each scroll
+  // frame from restyling every card in the section.
+  const bus = pipe.querySelector<HTMLElement>('.pipeline__bus') ?? pipe;
   if (steps.length === 0 || nodes.some((n) => !n)) return;
 
   /** Where each node sits along the bus, 0 (first) → 1 (last). */
@@ -47,7 +50,7 @@ export function initPipeline(): void {
   scroll(
     (p: number) => {
       progress = p;
-      pipe.style.setProperty('--p', p.toFixed(4));
+      bus.style.setProperty('--p', p.toFixed(4));
       light();
     },
     { target: pipe, offset: ['start 0.7', 'end 0.55'] },

@@ -24,9 +24,11 @@ export function initReveal(): void {
       animate(els, { opacity: [0, 1] }, { duration: 0.2, ease: 'linear' });
       return;
     }
+    // A whole transform (not Motion's separate y) so the browser can run it off the main
+    // thread: scrolling stays smooth on phones while cards rise in.
     animate(
       els,
-      { opacity: [0, 1], y: [24, 0] },
+      { opacity: [0, 1], transform: ['translateY(24px)', 'none'] },
       { duration: 0.7, ease: EASE_OUT, delay: stagger(STAGGER_S) },
     );
   };

@@ -21,10 +21,18 @@ function initDragon(): void {
   if (!hero || !art || !logo || reducedMotion()) return;
 
   // Scroll parallax on the wrapper…
-  scroll(animate(art, { y: [0, 90], opacity: [1, 0.35] }, { ease: 'linear' }), {
-    target: hero,
-    offset: ['start start', 'end start'],
-  });
+  // Whole transforms, so the browser can link this to scrolling without the main thread.
+  scroll(
+    animate(
+      art,
+      { transform: ['translateY(0px)', 'translateY(90px)'], opacity: [1, 0.35] },
+      { ease: 'linear' },
+    ),
+    {
+      target: hero,
+      offset: ['start start', 'end start'],
+    },
+  );
 
   // …pointer lean on the image itself, so the two never fight over one transform.
   hero.addEventListener('pointermove', (event) => {
