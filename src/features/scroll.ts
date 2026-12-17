@@ -2,7 +2,7 @@ import { reducedMotion } from './env.ts';
 
 /** How long the page may sit still mid-scroll before the trip is finished instantly. */
 const STALL_MS = 180;
-/** Stop watching after this long, whatever happens. */
+/** Watch for at most this long; then finish the trip instantly and stop. */
 const WATCH_MS = 4000;
 
 /**
@@ -12,8 +12,10 @@ const WATCH_MS = 4000;
  * they asked to go. `scroll` is called once with 'smooth' (or 'instant' under reduced
  * motion); the position is then watched each frame, and if it stops moving for STALL_MS,
  * `scroll` is called again with 'instant' to finish the trip. Arriving normally also counts
- * as stopping, and the instant call is then a no-op. Watching ends as soon as the visitor
- * scrolls, taps or presses a key themselves, and after WATCH_MS.
+ * as stopping, and the instant call is then a no-op. A browser busy enough that the scroll
+ * is still creeping along (or was dropped) after WATCH_MS gets the same instant finish, so
+ * the visitor is never left short. Watching ends, with no jump, as soon as the visitor
+ * scrolls, taps or presses a key themselves.
  */
 export function scrollSurely(scroll: (behavior: ScrollBehavior) => void): void {
   if (reducedMotion()) {
@@ -43,7 +45,10 @@ export function scrollSurely(scroll: (behavior: ScrollBehavior) => void): void {
       scroll('instant');
       return stop();
     }
-    if (now - started > WATCH_MS) return stop();
+    if (now - started > WATCH_MS) {
+      scroll('instant');
+      return stop();
+    }
     requestAnimationFrame(check);
   };
   requestAnimationFrame(check);
