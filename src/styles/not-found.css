@@ -1,0 +1,137 @@
+/* The 404 page (render/not-found.ts): a trace that stops short of its pad, then the pages
+   the site does have, laid out as a short list of routes. */
+
+.nf-hero {
+  min-height: 70vh;
+  padding-bottom: var(--space-section);
+}
+
+/* The broken trace: lit up to the first pad, a gap, then an open pad and a dead run. */
+.nf-trace {
+  width: min(20rem, 70vw);
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nf-trace__line {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.nf-trace__pad {
+  fill: var(--color-accent);
+  filter: drop-shadow(0 0 6px var(--color-accent-glow));
+}
+
+.nf-trace__open {
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+}
+
+.nf-trace__dead {
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+}
+
+/* The trace draws in once, up to the pad, on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .nf-trace__line {
+    stroke-dasharray: 200;
+    animation: nf-draw 0.9s var(--ease-out) both;
+  }
+
+  .nf-trace__pad {
+    animation: nf-pad 0.3s var(--ease-out) 0.75s both;
+  }
+}
+
+@keyframes nf-draw {
+  from {
+    stroke-dashoffset: 200;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nf-pad {
+  from {
+    opacity: 0;
+  }
+}
+
+.nf-routes {
+  width: 100%;
+  max-width: 44rem;
+  margin-top: var(--space-4);
+}
+
+.nf-routes ul[role='list'] {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .nf-routes ul[role='list'] {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.nf-route {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  height: 100%;
+  min-height: 44px;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  background-image: var(--surface-sheen);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    border-color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out);
+}
+
+.nf-route:hover {
+  border-color: var(--color-accent);
+}
+
+.nf-route:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.nf-route__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.nf-route__title svg {
+  width: 1em;
+  height: 1em;
+  color: var(--color-accent);
+  transition: translate 0.2s var(--ease-out);
+}
+
+.nf-route:hover .nf-route__title svg {
+  translate: 3px 0;
+}
+
+.nf-route__note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

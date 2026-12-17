@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { profile } from '../content/profile.ts';
 import { todo, type Profile } from '../content/types.ts';
 import { caseStudyProjects, renderCaseStudyBody } from './case-study.ts';
+import { renderNotFoundBody, renderNotFoundHead } from './not-found.ts';
 import { renderResumeBody, renderResumeHead, resumeProjects } from './resume.ts';
 import { renderBody, renderProjectCard, srcsetOf } from './sections.ts';
 import {
@@ -208,6 +209,41 @@ describe('case-study screenshots', () => {
       'Close screenshot',
     );
     expect(viewer?.querySelectorAll('[data-viewer-step]')).toHaveLength(2);
+  });
+});
+
+describe('404 page', () => {
+  const doc = parse(renderNotFoundBody(profile, prod).value);
+  const head = parse(renderNotFoundHead(profile).value);
+
+  it('says the page is missing, in one h1, without the loader', () => {
+    expect([...doc.querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual([
+      'Page not found',
+    ]);
+    expect(doc.querySelector('[data-loader]')).toBeNull();
+    expect(doc.querySelector('main#main')).not.toBeNull();
+  });
+
+  it('routes to the pages the site has, with root-relative links that work at any depth', () => {
+    const links = [...doc.querySelectorAll('.nf-routes a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual([
+      '/',
+      ...caseStudyProjects(profile).map((project) => `/work/${project.id}/`),
+      '/resume/',
+      '/#contact',
+    ]);
+    for (const a of doc.querySelectorAll('a[href]')) {
+      const href = a.getAttribute('href') ?? '';
+      expect(href, href).toMatch(/^(\/|#|https?:|mailto:)/);
+    }
+  });
+
+  it('stays out of search results and claims no canonical address', () => {
+    expect(head.querySelector('title')?.textContent).toBe(
+      `Page not found · ${profile.person.name}`,
+    );
+    expect(head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+    expect(head.querySelector('link[rel="canonical"]')).toBeNull();
   });
 });
 

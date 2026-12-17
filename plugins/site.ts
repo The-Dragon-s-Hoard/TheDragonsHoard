@@ -7,6 +7,7 @@ import type { Profile } from '../src/content/types.ts';
 import { caseStudyProjects, renderCaseStudyBody } from '../src/render/case-study.ts';
 import type { RenderOptions } from '../src/render/options.ts';
 import { RESUME_PATH, renderResumeBody, renderResumeHead } from '../src/render/resume.ts';
+import { NOT_FOUND_FILE, renderNotFoundBody, renderNotFoundHead } from '../src/render/not-found.ts';
 import { caseStudyPath, renderBody } from '../src/render/sections.ts';
 import {
   basePath,
@@ -31,6 +32,17 @@ interface Page {
   render: (opts: RenderOptions) => { head: string; body: string };
 }
 
+/** The page for any address the site does not have (GitHub Pages serves 404.html). */
+function notFoundPage(content: Profile): Page {
+  return {
+    path: `/${NOT_FOUND_FILE}`,
+    render: (opts) => ({
+      head: renderNotFoundHead(content).value,
+      body: renderNotFoundBody(content, opts).value,
+    }),
+  };
+}
+
 /** Every page besides the home page: each case study, and the résumé. */
 function extraPages(content: Profile): Page[] {
   return [
@@ -51,12 +63,16 @@ function extraPages(content: Profile): Page[] {
   ];
 }
 
-/** The page a request path is for ("/work/veldrune", "/resume/index.html"), if any. */
+/**
+ * Dev server: the page a request path is for ("/work/veldrune", "/resume/index.html").
+ * The home page is undefined; any other path the site does not have gets the 404 page.
+ */
 function pageForPath(content: Profile, url: string | undefined): Page | undefined {
   const path = `/${(url ?? '').slice(SITE_BASE.length).split(/[?#]/)[0] ?? ''}`
     .replace(/index\.html$/, '')
     .replace(/\/?$/, '/');
-  return extraPages(content).find((page) => page.path === path);
+  if (path === '/') return undefined;
+  return extraPages(content).find((page) => page.path === path) ?? notFoundPage(content);
 }
 
 function renderPage(content: Profile, page: Page | undefined, opts: RenderOptions) {
@@ -78,7 +94,7 @@ function replaceMarked(source: string, part: 'head' | 'body', markup: string): s
  * Pre-renders the page from `src/content/profile.ts` into index.html,
  * and emits robots.txt and sitemap.xml at build time.
  *
- * Each case study (/work/<id>/) and the résumé (/resume/) get pages of their own. The build
+ * Each case study (/work/<id>/), the résumé (/resume/) and the 404 page get pages of their own. The build
  * makes them from the finished index.html (same styles, script and preloads) with the
  * head and body swapped; the dev server renders one when its path is requested.
  *
@@ -137,6 +153,12 @@ export function sitePlugin(): Plugin {
           replaceMarked(replaceMarked(home, 'head', page.head), 'body', page.body),
         );
       }
+      // Not a folder of its own: GitHub Pages looks for 404.html at the root.
+      const notFound = renderPage(content, notFoundPage(content), opts);
+      writeFileSync(
+        join(outDir, NOT_FOUND_FILE),
+        replaceMarked(replaceMarked(home, 'head', notFound.head), 'body', notFound.body),
+      );
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: renderRobots(content) });
