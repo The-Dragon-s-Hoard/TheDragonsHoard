@@ -12,6 +12,12 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint supports TypeScript below 6.1 only (its latest and canary releases,
+      # December 2026), so newer TypeScript cannot install. Bug-fix releases (6.0.x) still
+      # come. Remove this once typescript-eslint's peer range includes the next version.
+      - dependency-name: typescript
+        update-types: [version-update:semver-minor, version-update:semver-major]
     commit-message:
       prefix: deps
 
