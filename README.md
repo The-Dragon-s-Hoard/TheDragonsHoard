@@ -111,7 +111,9 @@ circuit green on a green-black background (a deep forest green in the light them
 - The desktop hero panel is set by `hero.visual` in `profile.ts`: `'code'` (default, an
   `engineer.ts` card built from your real details) or `'logo'` (the dragon, large).
 - The header shows the logo in a medallion whose centre sits on the header's bottom edge
-  (geometry tokens `--header-h`, `--logo-gap`, `--logo-size` in `tokens.css`). The hero shows it large on screens 1024px and wider only;
+  (geometry tokens `--header-h`, `--logo-gap`, `--logo-size` in `tokens.css`). Once the page
+  scrolls, the medallion settles inside the header so the hanging part never covers content or
+  catches taps meant for the page beneath. The hero shows it large on screens 1024px and wider only;
   phones never download it, so it cannot slow the first screen.
 - To change the logo, replace `brand/logo.png`, run `npm run brand`, and update `brand.logo.width`,
   `height` and `alt` in `profile.ts` if they changed.
@@ -172,9 +174,9 @@ in two places.
 While the page loads, the dragon medallion from the header, struck as a coin, spins on
 its edge over the page background. It uses the header logo's image files. It plays once per
 visit: the first page of a browser session shows it, and later pages skip it. It lifts as soon as
-the window has loaded, after at least one full turn (1.1s), and never stays longer than 2.5s. It
-never takes clicks, and it only exists with JavaScript on. If the script never runs, CSS clears it
-after 4s.
+the window has loaded, after at least one full turn (0.7s), and never stays longer than 1.8s. It
+never takes clicks, the hero entrance runs underneath it, and it only exists with JavaScript on.
+If the script never runs, CSS clears it after 4s.
 Under reduced motion the coin rests face up and gently fades in and out instead of
 spinning. On the dev server the page stays hidden until its styles have loaded
 (`devUnstyledFlashPlugin` in `plugins/site.ts`), so the unstyled page never flashes.
@@ -210,9 +212,10 @@ src/
   content/load.ts          Validation and TODO collection
   content/figures.ts       Measured Veldrune figures (veldrune-figures.json) and their rounding
   render/                  HTML templates: home sections, case study, résumé, 404, SEO/JSON-LD
-  lib/                     Pure utilities: escaping, contact/mailto, motion math, theme
+  lib/                     Pure utilities: escaping, contact/mailto, clipboard, motion math,
+                           theme, vitals ratings
   features/                Browser behaviour: nav, theme, reveal, tilt, typing, dialogs, viewer,
-                           form, copy, loader, pipeline, board
+                           form, copy, loader, pipeline, board, vitals
   styles/tokens.css        All design tokens (color, type, space, radius, shadow, motion, z-index)
   styles/*.css             Base, components, sections, and one file per page type
   main.ts                  Wires the features up
@@ -269,18 +272,31 @@ certificate is active.
 - Vitest and Playwright tests get gutter ▶ icons once their plugins are enabled (both are bundled
   with WebStorm).
 
+## Measuring real visitors
+
+The site reports bucketised Web Vitals to the same cookie-free GoatCounter it already uses for
+visit counts (`src/features/vitals.ts`, thresholds in `src/lib/vitals.ts`). When a visitor leaves
+the page, buffered PerformanceObservers report LCP, CLS and INP as fixed event paths, for example
+`perf/lcp/good`, `perf/cls/good` and `perf/inp/good` (or `needs-improvement` / `poor`). No
+identifiers and no raw timings are sent, GoatCounter ignores localhost, and nothing is sent when
+its script is blocked or has not loaded. Remove the `initVitals()` call in `src/main.ts` to stop
+sending them.
+
 ## Quality guarantees and how they are checked
 
-| Guarantee                                    | Checked by                                       |
-| -------------------------------------------- | ------------------------------------------------ |
-| WCAG 2.2 AA contrast in both themes          | `src/styles/contrast.test.ts` (reads tokens.css) |
-| One `h1`, landmarks, heading order, labels   | `src/render/render.test.ts`                      |
-| No TODO text in production                   | unit + e2e tests                                 |
-| Keyboard menu, dialog focus, theme, mailto   | `e2e/smoke.spec.ts`                              |
-| No horizontal scroll, 44px targets, CLS, LCP | `npm run qa:visual`                              |
-| Reduced motion honoured                      | CSS media query + e2e test                       |
-| Résumé page loads and its PDF downloads      | `e2e/smoke.spec.ts`                              |
-| Case-study page, screenshots and viewer      | `e2e/smoke.spec.ts`                              |
-| 404 page leads back into the site            | unit + e2e tests                                 |
-| Every page carries the visit counter         | `e2e/smoke.spec.ts`                              |
-| All of the above pass before any deploy      | `.github/workflows/deploy.yml`                   |
+| Guarantee                                       | Checked by                                       |
+| ----------------------------------------------- | ------------------------------------------------ |
+| WCAG 2.2 AA contrast in both themes             | `src/styles/contrast.test.ts` (reads tokens.css) |
+| One `h1`, landmarks, heading order, labels      | `src/render/render.test.ts`                      |
+| No TODO text in production                      | unit + e2e tests                                 |
+| Keyboard menu, dialog focus, theme, mailto      | `e2e/smoke.spec.ts`                              |
+| Zero axe-core WCAG 2.2 A/AA issues, both themes | `e2e/accessibility.spec.ts`                      |
+| No horizontal scroll, 44px targets, CLS, LCP    | `npm run qa:visual`                              |
+| Reduced motion honoured                         | CSS media query + e2e test                       |
+| Focus rings visible in Windows High Contrast    | `src/styles/forced-colors.css`                   |
+| Résumé page loads and its PDF downloads         | `e2e/smoke.spec.ts`                              |
+| Case-study page, screenshots and viewer         | `e2e/smoke.spec.ts`                              |
+| 404 page leads back into the site               | unit + e2e tests                                 |
+| Every page carries the visit counter            | `e2e/smoke.spec.ts`                              |
+| Web Vitals events are reported on page leave    | unit + e2e tests                                 |
+| All of the above pass before any deploy         | `.github/workflows/deploy.yml`                   |

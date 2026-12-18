@@ -68,6 +68,7 @@ test('contact form validates and builds a prefilled mailto link', async ({ page 
   expect(url.searchParams.get('body')).toContain('We need our booking flow rebuilt before spring.');
   expect(url.searchParams.get('body')).toContain('Email: ada@example.com');
   await expect(form.locator('.form-status a')).toHaveAttribute('href', href!);
+  await expect(form.locator('.form-status__copy')).toHaveText('copy the message');
 });
 
 test('honeypot submissions never produce a draft', async ({ page }) => {
@@ -75,7 +76,12 @@ test('honeypot submissions never produce a draft', async ({ page }) => {
   await page.locator('#cf-name').fill('Bot');
   await page.locator('#cf-email').fill('bot@example.com');
   await page.locator('#cf-message').fill('Buy followers now, best prices, limited offer!!');
-  await page.locator('#cf-website').fill('http://spam.example', { force: true });
+  // The field is inert (out of focus and the accessibility tree), so a script sets its value,
+  // as a bot that writes to the DOM directly would.
+  await page.locator('#cf-website').evaluate((el: HTMLInputElement) => {
+    el.value = 'http://spam.example';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   await form.getByRole('button', { name: /open email draft/i }).click();
   await expect(form.locator('.form-status')).toContainText('Thanks');
   await expect(form).not.toHaveAttribute('data-mailto', /.*/);
@@ -326,6 +332,31 @@ test('the loading coin plays once per visit', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/loader-seen/);
   await expect(page.locator('[data-loader]')).toHaveCount(0);
   await expect(page.locator('.hero__name')).toHaveCSS('opacity', '1');
+});
+
+test('reports bucketed Web Vitals to the existing visit counter on page leave', async ({
+  page,
+}) => {
+  // Block the real counter and stand in for it, so no test traffic is counted.
+  await page.route('https://gc.zgo.at/count.js', (route) => route.abort());
+  await page.addInitScript(() => {
+    const events: { path: string; title: string; event?: boolean }[] = [];
+    (window as unknown as { __gcEvents: typeof events }).__gcEvents = events;
+    (window as unknown as { goatcounter: object }).goatcounter = {
+      count: (event: { path: string; title: string; event?: boolean }) => events.push(event),
+    };
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page
+    .waitForSelector('[data-loader]', { state: 'detached', timeout: 9000 })
+    .catch(() => undefined);
+  await page.waitForTimeout(1200);
+  const events = await page.evaluate(() => {
+    window.dispatchEvent(new Event('pagehide'));
+    return (window as unknown as { __gcEvents: { path: string }[] }).__gcEvents.map((e) => e.path);
+  });
+  expect(events).toContain('perf/lcp/good');
+  expect(events.some((p) => /^perf\/cls\/(good|needs-improvement|poor)$/.test(p))).toBe(true);
 });
 
 test('every page carries the GoatCounter visit counter', async ({ page }) => {

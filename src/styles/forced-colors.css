@@ -1,0 +1,22 @@
+/*
+ * Windows High Contrast (forced-colors) drops box-shadow, so controls whose focus ring is
+ * drawn with box-shadow get a system-color outline instead: buttons, the theme switch,
+ * back to top, the form fields and the brand medallion. Controls that already draw a real
+ * outline keep it; the browser recolors it to the system colors.
+ */
+@media (forced-colors: active) {
+  .btn:focus-visible,
+  .theme-toggle:focus-visible,
+  .to-top:focus-visible,
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .brand:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 4px;
+  }
+}
