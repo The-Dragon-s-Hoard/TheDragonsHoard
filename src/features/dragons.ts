@@ -25,11 +25,18 @@ function initPerches(perches: SVGSVGElement[]): void {
 
   // Only dragons on screen follow the pointer.
   const watching = new Set<SVGSVGElement>();
+  // Mirroring is read once per visibility change or resize, not every pointer frame.
+  const mirrored = new WeakMap<SVGSVGElement, boolean>();
+  const measure = (perch: SVGSVGElement): void => {
+    const transform = getComputedStyle(perch).transform;
+    mirrored.set(perch, transform !== 'none' && new DOMMatrixReadOnly(transform).a < 0);
+  };
   for (const perch of perches) {
     inView(
       perch,
       () => {
         watching.add(perch);
+        measure(perch);
         greet(perch);
         return () => {
           watching.delete(perch);
@@ -62,8 +69,15 @@ function initPerches(perches: SVGSVGElement[]): void {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        for (const perch of watching) look(perch, px, py);
+        for (const perch of watching) look(perch, mirrored.get(perch) ?? false, px, py);
       });
+    },
+    { passive: true },
+  );
+  window.addEventListener(
+    'resize',
+    () => {
+      for (const perch of watching) measure(perch);
     },
     { passive: true },
   );
@@ -72,11 +86,10 @@ function initPerches(perches: SVGSVGElement[]): void {
   });
 }
 
-function look(perch: SVGSVGElement, x: number, y: number): void {
+function look(perch: SVGSVGElement, mirrored: boolean, x: number, y: number): void {
   const box = perch.getBoundingClientRect();
-  // Read the rendered mirroring, not the class: small screens move some left perches right.
-  const transform = getComputedStyle(perch).transform;
-  const mirrored = transform !== 'none' && new DOMMatrixReadOnly(transform).a < 0;
+  // Mirroring was read from the rendered layout, not the class: small screens move some
+  // left perches right.
   const pivotX = box.left + box.width * (mirrored ? 1 - PIVOT_X : PIVOT_X);
   const pivotY = box.top + box.height * PIVOT_Y;
   const dx = x - pivotX;

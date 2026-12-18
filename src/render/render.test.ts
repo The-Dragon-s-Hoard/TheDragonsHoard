@@ -99,7 +99,15 @@ describe('page body', () => {
   it('hides the honeypot from people and assistive tech', () => {
     const hp = doc.querySelector('.hp');
     expect(hp?.getAttribute('aria-hidden')).toBe('true');
+    // inert keeps the input out of focus and the accessibility tree (axe aria-hidden-focus).
+    expect(hp?.hasAttribute('inert')).toBe(true);
     expect(hp?.querySelector('input')?.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('names the status pill as a link to contact', () => {
+    const status = doc.querySelector('.status');
+    expect(status?.textContent).toContain('go to contact');
+    expect(status?.getAttribute('href')).toBe('#contact');
   });
 
   it('includes the "Built with" line and the year', () => {
@@ -655,6 +663,15 @@ describe('circuit theme', () => {
     // The rail sits outside the list, which keeps only <li> children.
     for (const child of doc.querySelectorAll('#primary-menu > *')) {
       expect(child.tagName).toBe('LI');
+    }
+  });
+
+  it('announces new-tab links in the footer too', () => {
+    const footer = doc.querySelector('footer.site-footer');
+    for (const href of [profile.person.links.github, profile.person.links.linkedin]) {
+      const link = footer?.querySelector(`a[href="${href}"]`);
+      expect(link?.getAttribute('target')).toBe('_blank');
+      expect(link?.querySelector('.sr-only')?.textContent).toBe('(opens in a new tab)');
     }
   });
 

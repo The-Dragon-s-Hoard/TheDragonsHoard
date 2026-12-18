@@ -252,6 +252,12 @@
 
 /* ── Eyebrows: a trace ending in a pad, drawn in as the heading reveals ── */
 
+/* The section's circuit field can pass behind an eyebrow and lighten its dark background,
+   so section eyebrows use the same lighter tone as the section intros in dark mode. */
+.section .eyebrow {
+  color: light-dark(var(--color-text-muted), rgb(232 240 233 / 0.82));
+}
+
 .eyebrow::before {
   width: 2.25rem;
   height: 7px;

@@ -13,6 +13,7 @@ import './styles/case-study.css';
 import './styles/resume.css';
 import './styles/not-found.css';
 import './styles/circuit.css';
+import './styles/forced-colors.css';
 
 import { initLoader } from './features/loader.ts';
 import { initTheme } from './features/theme.ts';
@@ -23,6 +24,7 @@ import { initViewer } from './features/viewer.ts';
 import { initContactForm } from './features/contact.ts';
 import { initCopyButtons } from './features/copy.ts';
 import { initSpotlight } from './features/spotlight.ts';
+import { initVitals } from './features/vitals.ts';
 
 declare global {
   interface Window {
@@ -48,6 +50,7 @@ initViewer();
 initContactForm();
 initCopyButtons();
 initSpotlight();
+initVitals();
 
 // Springs, scroll reveals and scroll-linked effects load as their own chunk.
 import('./features/motion.ts')

@@ -133,6 +133,7 @@ export function renderHeader(p: Profile, home = ''): SafeHtml {
             ${a.open ? a.openShortLabel : a.closedShortLabel}
           </span>
           <span class="status__long">${a.open ? a.openLabel : a.closedLabel}</span>
+          <span class="sr-only"> — go to contact</span>
         </a>
 
         <button class="theme-toggle" type="button" aria-label="Toggle color theme">
@@ -869,7 +870,7 @@ export function renderContact(p: Profile): SafeHtml {
               maxlength="120"
               aria-describedby="cf-name-error"
             />
-            <p class="field__error" id="cf-name-error" hidden></p>
+            <p class="field__error" id="cf-name-error" aria-live="polite" hidden></p>
           </div>
 
           <div class="field">
@@ -884,7 +885,7 @@ export function renderContact(p: Profile): SafeHtml {
               required
               aria-describedby="cf-email-error"
             />
-            <p class="field__error" id="cf-email-error" hidden></p>
+            <p class="field__error" id="cf-email-error" aria-live="polite" hidden></p>
           </div>
 
           <div class="field">
@@ -911,10 +912,11 @@ export function renderContact(p: Profile): SafeHtml {
               A few sentences on the goal, timeline, and anything already built. At least 20
               characters.
             </p>
-            <p class="field__error" id="cf-message-error" hidden></p>
+            <p class="field__error" id="cf-message-error" aria-live="polite" hidden></p>
           </div>
 
-          <div class="hp" aria-hidden="true">
+          <!-- inert keeps the honeypot out of focus and the accessibility tree while bots still see it. -->
+          <div class="hp" aria-hidden="true" inert>
             <label for="cf-website">Leave this field empty</label>
             <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
           </div>
@@ -968,9 +970,25 @@ export function renderFooter(p: Profile, opts: RenderOptions, home = ''): SafeHt
           </div>
         </div>
         <ul class="site-footer__links" role="list">
-          <li><a href="${person.links.github}" ${linkAttrs(person.links.github)}>GitHub</a></li>
           <li>
-            <a href="${person.links.linkedin}" ${linkAttrs(person.links.linkedin)}>LinkedIn</a>
+            <a href="${person.links.github}" ${linkAttrs(person.links.github)}
+              >GitHub
+              ${
+                external(person.links.github)
+                  ? html`<span class="sr-only">(opens in a new tab)</span>`
+                  : ''
+              }</a
+            >
+          </li>
+          <li>
+            <a href="${person.links.linkedin}" ${linkAttrs(person.links.linkedin)}
+              >LinkedIn
+              ${
+                external(person.links.linkedin)
+                  ? html`<span class="sr-only">(opens in a new tab)</span>`
+                  : ''
+              }</a
+            >
           </li>
           <li><a href="mailto:${person.email}">Email</a></li>
           <li><a href="#top">Back to top</a></li>

@@ -20,12 +20,22 @@ export function initSpotlight(): void {
   }
 
   for (const el of document.querySelectorAll<HTMLElement>('[data-spot]')) {
+    // One write per frame at most: the wash and rim are gradients, so every write repaints.
+    let frame = 0;
+    let x = 0;
+    let y = 0;
     el.addEventListener(
       'pointermove',
       (event) => {
-        const box = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${Math.round(event.clientX - box.left)}px`);
-        el.style.setProperty('--my', `${Math.round(event.clientY - box.top)}px`);
+        x = event.clientX;
+        y = event.clientY;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const box = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${Math.round(x - box.left)}px`);
+          el.style.setProperty('--my', `${Math.round(y - box.top)}px`);
+        });
       },
       { passive: true },
     );

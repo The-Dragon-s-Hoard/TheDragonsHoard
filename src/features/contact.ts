@@ -1,6 +1,8 @@
+import { writeClipboard } from '../lib/clipboard.ts';
 import {
   buildMailto,
   isSpam,
+  plainMessage,
   validateContact,
   type ContactErrors,
   type ContactField,
@@ -8,6 +10,7 @@ import {
 } from '../lib/contact.ts';
 
 const FIELDS: ContactField[] = ['name', 'email', 'message'];
+const COPIED_MS = 2400;
 
 function readFields(form: HTMLFormElement): ContactFields {
   const data = new FormData(form);
@@ -87,10 +90,36 @@ export function initContactForm(): void {
     fallback.href = href;
     fallback.className = 'form-status__link';
     fallback.textContent = 'open the draft again';
+
+    // Visitors without a mail app can copy the whole draft and paste it into any inbox.
+    const draft = plainMessage(fields, subjectPrefix);
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'form-status__copy';
+    copy.textContent = 'copy the message';
+    const note = document.createElement('span');
+    note.className = 'form-status__note';
+    let copyTimer: number | undefined;
+    copy.addEventListener('click', () => {
+      void writeClipboard(draft).then((ok) => {
+        window.clearTimeout(copyTimer);
+        // The parent status region is a live region, so this confirmation is announced too.
+        note.textContent = ok
+          ? 'Copied to the clipboard.'
+          : 'Could not copy. Select the message text and copy it.';
+        copyTimer = window.setTimeout(() => {
+          note.textContent = '';
+        }, COPIED_MS);
+      });
+    });
+
     status.append(
       'Your email app should open with the message filled in. If it did not, ',
       fallback,
-      ` or write to ${to} directly.`,
+      ', ',
+      copy,
+      `, or write to ${to} directly.`,
+      note,
     );
     status.focus();
     window.location.href = href;

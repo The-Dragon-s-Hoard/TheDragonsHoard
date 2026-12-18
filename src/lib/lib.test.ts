@@ -4,6 +4,7 @@ import {
   buildMailto,
   isSpam,
   MESSAGE_MIN,
+  plainMessage,
   validateContact,
   type ContactFields,
 } from './contact.ts';
@@ -18,6 +19,7 @@ import {
   tiltFromPointer,
 } from './motion.ts';
 import { nextTheme, parseTheme, resolveTheme } from './theme.ts';
+import { rateCls, rateInp, rateLcp, vitalsEvents } from './vitals.ts';
 
 describe('html', () => {
   it('escapes interpolated strings', () => {
@@ -104,6 +106,17 @@ describe('buildMailto', () => {
     expect(url).not.toMatch(/[ \n#]/);
     expect(url.split('&')).toHaveLength(2); // only the subject/body separator
   });
+
+  it('builds a plain-text draft with the same subject and body', () => {
+    const text = plainMessage(valid, 'Project inquiry');
+    const [subject, ...rest] = text.split('\r\n\r\n');
+    const body = rest.join('\r\n\r\n');
+    expect(subject).toBe('Subject: Project inquiry — New product or MVP — Ada Lovelace');
+    expect(body).toContain('I need a scheduling tool for a small clinic.');
+    expect(body).toContain('Name: Ada Lovelace');
+    expect(body).toContain('Email: ada@example.com');
+    expect(body).toContain('Project type: New product or MVP');
+  });
 });
 
 describe('motion helpers', () => {
@@ -163,6 +176,41 @@ describe('theme', () => {
     expect(parseTheme(1)).toBeNull();
     expect(nextTheme('dark')).toBe('light');
     expect(nextTheme('light')).toBe('dark');
+  });
+});
+
+describe('web vitals ratings', () => {
+  it('uses the Core Web Vitals thresholds', () => {
+    expect([rateLcp(0), rateLcp(2500), rateLcp(2501), rateLcp(4000), rateLcp(4001)]).toEqual([
+      'good',
+      'good',
+      'needs-improvement',
+      'needs-improvement',
+      'poor',
+    ]);
+    expect([rateCls(0), rateCls(0.1), rateCls(0.11), rateCls(0.25), rateCls(0.26)]).toEqual([
+      'good',
+      'good',
+      'needs-improvement',
+      'needs-improvement',
+      'poor',
+    ]);
+    expect([rateInp(0), rateInp(200), rateInp(201), rateInp(500), rateInp(501)]).toEqual([
+      'good',
+      'good',
+      'needs-improvement',
+      'needs-improvement',
+      'poor',
+    ]);
+  });
+
+  it('turns readings into fixed counter buckets and leaves out metrics the browser lacked', () => {
+    expect(vitalsEvents({ lcpMs: 1800, cls: 0.02, inpMs: 120 })).toEqual([
+      { path: 'perf/lcp/good', title: 'LCP: good' },
+      { path: 'perf/cls/good', title: 'CLS: good' },
+      { path: 'perf/inp/good', title: 'INP: good' },
+    ]);
+    expect(vitalsEvents({ cls: 0.4 })).toEqual([{ path: 'perf/cls/poor', title: 'CLS: poor' }]);
   });
 });
 

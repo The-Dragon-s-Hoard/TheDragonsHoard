@@ -27,8 +27,9 @@
   z-index: var(--z-header);
   /* The medallion's centre sits on this rule. */
   border-bottom: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
-  backdrop-filter: saturate(140%) blur(12px);
+  /* Nearly opaque instead of blurred: no backdrop-filter keeps scroll frames cheap on slow
+     phones, and 94% still hides the content passing underneath. */
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
   transition: border-color var(--dur-base) var(--ease-out);
 }
 
@@ -80,8 +81,11 @@
     0 0 0 5px var(--color-border),
     0 18px 40px -16px rgb(0 0 0 / 0.55),
     0 0 36px -10px var(--color-accent-glow);
-  transition: box-shadow var(--dur-base) var(--ease-out);
-  will-change: transform;
+  transition:
+    box-shadow var(--dur-base) var(--ease-out),
+    top var(--dur-base) var(--ease-out),
+    width var(--dur-base) var(--ease-out),
+    height var(--dur-base) var(--ease-out);
 }
 
 .brand__logo {
@@ -90,6 +94,11 @@
   /* Optical centring: the artwork's wings sit slightly high. */
   translate: 0 3%;
   pointer-events: none;
+}
+
+.brand:hover .brand__medallion,
+.brand:focus-visible .brand__medallion {
+  will-change: transform;
 }
 
 .brand:hover .brand__medallion {
@@ -105,6 +114,14 @@
     0 0 0 4px var(--color-bg),
     0 0 0 7px var(--color-focus),
     0 18px 40px -16px rgb(0 0 0 / 0.55);
+}
+
+/* Once the page scrolls, the medallion settles inside the header so the hanging part never
+   covers content or catches taps meant for the page beneath it. */
+.site-header.is-scrolled .brand__medallion {
+  top: var(--logo-gap);
+  width: calc(var(--header-h) - 2 * var(--logo-gap));
+  height: calc(var(--header-h) - 2 * var(--logo-gap));
 }
 
 /* Without JS, a CSS press state still gives tactile feedback. */
@@ -179,6 +196,10 @@ html:not(.js) .site-nav__list {
     animation: menu-in var(--dur-base) var(--ease-out);
   }
 
+  .site-header.is-scrolled .site-nav__list {
+    padding-top: var(--space-3);
+  }
+
   .js .site-nav__link {
     min-height: 52px;
     padding-inline: var(--space-2);
@@ -251,7 +272,8 @@ html:not(.js) .site-nav__list {
   inset: 0;
   border-radius: 50%;
   background: var(--color-success);
-  animation: ping 2.4s var(--ease-out) infinite;
+  /* A few pulses, then the dot rests lit; nothing loops on its own forever (WCAG 2.2.2). */
+  animation: ping 2.4s var(--ease-out) 3 forwards;
 }
 
 @keyframes ping {
@@ -478,6 +500,9 @@ html:not(.js) .theme-toggle {
   box-shadow:
     0 30px 60px -24px rgb(0 0 0 / 0.55),
     0 0 60px -20px var(--color-accent-glow);
+}
+
+.hero:hover .code-card__inner {
   will-change: transform;
 }
 
@@ -1138,8 +1163,28 @@ ol.steps {
   font-size: var(--text-sm);
 }
 
-.form-status a {
+.form-status a,
+.form-status__copy {
   color: var(--color-accent);
+  font-weight: 600;
+}
+
+.form-status__copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.form-status__copy:hover {
+  color: var(--color-accent-hover);
+}
+
+.form-status__note {
+  margin-left: 0.3em;
+  color: var(--color-success);
   font-weight: 600;
 }
 
@@ -1183,11 +1228,12 @@ ol.steps {
   padding-inline: var(--space-2);
   margin-inline: calc(var(--space-2) * -1) 0;
   color: var(--color-text);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
 }
 
 .site-footer__links a:hover {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
 @media (min-width: 1024px) {

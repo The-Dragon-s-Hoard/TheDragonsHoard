@@ -41,12 +41,10 @@ export function isSpam(fields: Pick<ContactFields, 'website'>): boolean {
   return fields.website.trim().length > 0;
 }
 
-/** Build a `mailto:` URL with an encoded subject and body. */
-export function buildMailto(
-  to: string,
+function draftParts(
   fields: Omit<ContactFields, 'website'>,
   subjectPrefix: string,
-): string {
+): { subject: string; body: string } {
   const name = fields.name.trim();
   const type = fields.projectType.trim();
   const subject = [subjectPrefix, type, name].filter(Boolean).join(' — ');
@@ -60,7 +58,26 @@ export function buildMailto(
   ]
     .filter((line, i, all) => line !== '' || i < all.length - 1)
     .join('\r\n');
+  return { subject, body };
+}
+
+/** Build a `mailto:` URL with an encoded subject and body. */
+export function buildMailto(
+  to: string,
+  fields: Omit<ContactFields, 'website'>,
+  subjectPrefix: string,
+): string {
+  const { subject, body } = draftParts(fields, subjectPrefix);
   return `mailto:${encodeURIComponent(to).replace('%40', '@')}?subject=${encodeURIComponent(
     subject,
   )}&body=${encodeURIComponent(body)}`;
+}
+
+/** Plain-text draft, for visitors whose browser has no mail app set up. */
+export function plainMessage(
+  fields: Omit<ContactFields, 'website'>,
+  subjectPrefix: string,
+): string {
+  const { subject, body } = draftParts(fields, subjectPrefix);
+  return `Subject: ${subject}\r\n\r\n${body}`;
 }

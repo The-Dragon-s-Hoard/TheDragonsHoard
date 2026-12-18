@@ -69,14 +69,20 @@ export function initTyping(): void {
     schedule(deleting ? DELETE_MS : TYPE_MS);
   }
 
-  text.style.transition = 'opacity 160ms linear';
-  pause.hidden = false;
-  pause.addEventListener('click', () => {
-    paused = !paused;
+  const setPaused = (value: boolean) => {
+    paused = value;
     pause.setAttribute('aria-pressed', String(paused));
     const label = pause.querySelector('.sr-only');
     if (label) label.textContent = paused ? 'Resume animation' : 'Pause animation';
     container.classList.toggle('is-paused', paused);
+  };
+
+  text.style.transition = 'opacity 160ms linear';
+  pause.hidden = false;
+  // Reduced motion: the first phrase rests until the visitor asks for the rotation.
+  setPaused(reducedMotion());
+  pause.addEventListener('click', () => {
+    setPaused(!paused);
     if (!paused) schedule(TYPE_MS);
   });
 
@@ -84,5 +90,5 @@ export function initTyping(): void {
     if (!document.hidden && !paused) schedule(TYPE_MS);
   });
 
-  schedule(HOLD_MS);
+  if (!paused) schedule(HOLD_MS);
 }
